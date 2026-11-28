@@ -32,6 +32,11 @@ const CONFIG = {
   ganadoresBingo: 1,
   cartonesPorPartida: 12,
   cartonesNuevosPorPartida: true,
+  // true: las canciones se reparten entre las partidas (120 / 3 = 40 por partida) y no se repiten.
+  // Obliga a usar un cartón nuevo en cada partida.
+  cancionesSeparadas: true,
+  // Client ID de la app de Spotify (developer.spotify.com). Vacío = se carga desde Ajustes.
+  spotifyClientId: '',
   segundosPorCancion: 45,
   // Premios numerados que se sortean con la ruleta (entre las 3 partidas, sin repetir)
   premios: { lineas: 6, bingos: 3 },
@@ -296,7 +301,15 @@ input { font: inherit; color: var(--ink); }
 .stat { background: var(--manteca); border-radius: 12px; padding: 12px; }
 .stat b { display: block; font: 700 28px var(--f-display); color: var(--fucsia); }
 .stat span { color: var(--dim); font-size: 14px; }
-details summary { cursor: pointer; color: var(--dim); }
+details summary { cursor: pointer; color: var(--dim); padding: 4px 0; }
+.sp-linea { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin-top: 12px; color: var(--dim); font-size: 14px; }
+.sp-linea a, .sp-estado a { color: var(--fucsia); font-weight: 600; }
+.sp-estado { color: var(--dim); min-height: 1.3em; }
+.pasos li { margin: 6px 0; }
+code { background: #fff; border: 1px solid var(--line); padding: 2px 6px; border-radius: 6px; word-break: break-all; font-size: 14px; }
+.sp-lista { font-size: 14px; }
+.sp-lista li.dudosa { color: var(--bad); }
+.hist button.mini { border: 0; background: none; }
 details ol { columns: 2 260px; font-size: 14px; color: var(--dim); }
 
 /* ---------- ruleta de premios ---------- */
@@ -393,8 +406,13 @@ const azar = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
 /* ---------- canciones y cartones (deterministas) ---------- */
 const SONGS = CONFIG.canciones.map(([artista, titulo, spotify], i) => ({ i, artista, titulo, spotify }));
 const POR_CARTON = CONFIG.filas * CONFIG.columnas;
-const HUELLA = hash32(JSON.stringify([CONFIG.semilla, CONFIG.filas, CONFIG.columnas, CONFIG.canciones]))
-  .toString(36).toUpperCase().padStart(4, '0').slice(-4);
+const codigo4 = x => hash32(JSON.stringify(x)).toString(36).toUpperCase().padStart(4, '0').slice(-4);
+const HUELLA = codigo4([CONFIG.semilla, CONFIG.filas, CONFIG.columnas, CONFIG.canciones, CONFIG.cancionesSeparadas, CONFIG.partidas]);
+
+// Canciones de cada partida. Separadas, se reparten intercaladas (1ª, 4ª, 7ª… para la partida 1)
+// así cada partida tiene de todos los estilos y los temas de un mismo artista quedan en partidas distintas.
+const POOLS = Array.from({ length: CONFIG.partidas }, (_, p) =>
+  SONGS.filter(s => !CONFIG.cancionesSeparadas || s.i % CONFIG.partidas === p).map(s => s.i));
 
 // Cada línea ganadora es una lista de posiciones (0..POR_CARTON-1) del cartón, leído de izquierda a derecha y de arriba abajo.
 const LINEAS = (() => {
@@ -415,7 +433,7 @@ const cache = new Map();
 function carton(n) {
   if (cache.has(n)) return cache.get(n);
   const r = rng(CONFIG.semilla + '|' + n);
-  const idx = SONGS.map(s => s.i);
+  const idx = POOLS[clamp(partidaDe(n) ?? 0, 0, CONFIG.partidas - 1)].slice();
   for (let i = 0; i < POR_CARTON; i++) {
     const j = i + Math.floor(r() * (idx.length - i));
     [idx[i], idx[j]] = [idx[j], idx[i]];
@@ -433,6 +451,9 @@ let ajustes = Object.assign({
   nuevos: CONFIG.cartonesNuevosPorPartida,
   segundos: CONFIG.segundosPorCancion,
 }, load(KEY_AJ, {}));
+if (CONFIG.cancionesSeparadas) ajustes.nuevos = true;
+// Código impreso en cada cartón: si no coincide con el de la app, los cartones no corresponden a esta configuración.
+const codigo = () => codigo4([HUELLA, ajustes.porPartida, ajustes.nuevos]);
 const estadoInicial = () => ({ actual: 0, partidas: Array.from({ length: CONFIG.partidas }, () => ({ sorteadas: [], lineas: [], bingos: [] })) });
 let estado = load(KEY_EST, null) || estadoInicial();
 const guardar = () => save(KEY_EST, estado);
@@ -479,7 +500,7 @@ function resumen(p) {
 function simular(p, veces = 400) {
   const [a, b] = rango(p), cards = [];
   for (let n = a; n <= b; n++) cards.push(carton(n));
-  const L = SONGS.length, order = SONGS.map(s => s.i), turnOf = new Array(L);
+  const order = POOLS[p].slice(), L = order.length, turnOf = new Array(SONGS.length).fill(0);
   let s1 = 0, s2 = 0, sb = 0;
   for (let k = 0; k < veces; k++) {
     for (let i = L - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
@@ -497,15 +518,210 @@ function simular(p, veces = 400) {
   return { l1: s1 / veces, l2: s2 / veces, bingo: sb / veces };
 }
 
-/* ---------- Spotify ---------- */
+/* ---------- Spotify ----------
+   Sin conectar: el botón abre la canción en la app de Spotify (directo si ya conocemos su id; si no, la búsqueda).
+   Conectado con Premium: la app le pide al Spotify del iPad que reproduzca la canción, sin salir de acá.
+   Conectado sin Premium: sólo sirve para encontrar el id de cada canción, así el botón la abre directo. */
+const SP_KEY = 'bingo-spotify';
+const SP_REDIRECT = location.origin + location.pathname;
+let sp = load(SP_KEY, {});
+const spGuardar = () => save(SP_KEY, sp);
+const spClientId = () => CONFIG.spotifyClientId || sp.clientId || '';
+const spConectado = () => !!sp.refresh;
+const spControl = () => spConectado() && !sp.sinPremium;
+const spClave = s => s.artista + '|' + s.titulo;
+const spArtista = s => s.artista.split(/ & | ft. /)[0];
+const spId = s => s.spotify || sp.ids?.[spClave(s)]?.id;
+const normal = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+
 function spotifyHref(s) {
-  if (s.spotify) return `https://open.spotify.com/track/${encodeURIComponent(s.spotify)}`;
-  return `spotify:search:${encodeURIComponent(s.artista + ' ' + s.titulo)}`;
+  const id = spId(s);
+  return id ? `https://open.spotify.com/track/${encodeURIComponent(id)}` : `spotify:search:${encodeURIComponent(s.artista + ' ' + s.titulo)}`;
 }
+const spotifyBtn = (s, cls, label) => spControl()
+  ? `<button class="${cls}" data-act="sp-cancion" data-i="${s.i}" aria-label="Reproducir">${label}</button>`
+  : `<a class="${cls}" href="${esc(spotifyHref(s))}" target="_blank" rel="noopener">${label}</a>`;
+
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+async function spLogin() {
+  if (!spClientId()) return;
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  localStorage.setItem('bingo-sp-verifier', verifier);
+  location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({
+    client_id: spClientId(), response_type: 'code', redirect_uri: SP_REDIRECT,
+    code_challenge_method: 'S256', code_challenge: challenge,
+    scope: 'user-modify-playback-state user-read-playback-state',
+  });
+}
+
+async function spPedirToken(params) {
+  const r = await fetch('https://accounts.spotify.com/api/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: spClientId(), ...params }),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error_description || j.error || 'error de Spotify');
+  sp.token = j.access_token;
+  if (j.refresh_token) sp.refresh = j.refresh_token;
+  sp.expira = Date.now() + (j.expires_in - 60) * 1000;
+  spGuardar();
+}
+
+// Vuelta del login de Spotify (?code=...). Devuelve true si hay que volver a dibujar.
+async function spCallback() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('code') && !q.has('error')) return false;
+  history.replaceState(null, '', SP_REDIRECT);
+  ui.vista = 'ajustes';
+  try {
+    if (q.has('error')) throw new Error(q.get('error'));
+    await spPedirToken({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: SP_REDIRECT, code_verifier: localStorage.getItem('bingo-sp-verifier') || '' });
+    delete sp.sinPremium;
+    spGuardar();
+    ui.spMsg = '✓ Spotify conectado';
+  } catch (e) {
+    ui.spMsg = '⚠ No se pudo conectar Spotify: ' + e.message;
+  }
+  return true;
+}
+
+async function spApi(path, opts = {}) {
+  if (!spConectado()) throw new Error('Spotify no está conectado');
+  if (!sp.token || Date.now() > sp.expira) await spPedirToken({ grant_type: 'refresh_token', refresh_token: sp.refresh });
+  const r = await fetch('https://api.spotify.com/v1' + path, { ...opts, headers: { Authorization: 'Bearer ' + sp.token, 'Content-Type': 'application/json' } });
+  if (r.status === 202 || r.status === 204) return null;
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw Object.assign(new Error(j?.error?.message || 'HTTP ' + r.status), { status: r.status });
+  return j;
+}
+
+async function spBuscar(s) {
+  if (s.spotify) return { id: s.spotify };
+  const k = spClave(s);
+  if (sp.ids?.[k]) return sp.ids[k];
+  for (const q of [`track:${s.titulo} artist:${spArtista(s)}`, `${s.titulo} ${spArtista(s)}`]) {
+    const j = await spApi('/search?' + new URLSearchParams({ q, type: 'track', limit: '1', market: 'from_token' }));
+    const t = j?.tracks?.items?.[0];
+    if (t) {
+      const r = { id: t.id, nombre: t.name, artistas: t.artists.map(a => a.name).join(', ') };
+      (sp.ids ||= {})[k] = r;
+      spGuardar();
+      return r;
+    }
+  }
+  return null;
+}
+// ¿Lo que encontró Spotify parece otra canción? (para revisar la lista a mano)
+function spDudosa(s, r) {
+  if (!r || !r.nombre) return !s.spotify;
+  const a = normal(s.titulo), b = normal(r.nombre);
+  const tituloOk = b.includes(a.slice(0, 12)) || a.includes(b.slice(0, 12));
+  return !tituloOk || !normal(r.artistas).includes(normal(spArtista(s)));
+}
+
+function spEstado(msg) {
+  ui.spMsg = msg;
+  const el = $('#sp-estado');
+  if (el) el.textContent = msg;
+}
+
+async function spAccion(fn, ok) {
+  try {
+    await fn();
+    spEstado(ok);
+  } catch (e) {
+    if (e.status === 403) {
+      sp.sinPremium = true;
+      spGuardar();
+      spEstado('⚠ Tu cuenta no es Premium: el botón abre la canción directo en la app de Spotify.');
+      render();
+    } else spEstado('⚠ ' + e.message);
+  }
+}
+
+async function spElegirDispositivo() {
+  const { devices = [] } = (await spApi('/me/player/devices')) || {};
+  const d = devices.find(x => x.is_active) || devices.find(x => /tablet|smartphone/i.test(x.type)) || devices[0];
+  if (!d) throw new Error('Spotify está cerrado: abrilo en el iPad, poné play a cualquier tema y volvé.');
+  sp.device = d.id;
+  spGuardar();
+  return d.id;
+}
+
+function spPlay(s) {
+  spEstado('Buscando en Spotify…');
+  return spAccion(async () => {
+    const t = await spBuscar(s);
+    if (!t) throw new Error(`No encontré «${s.titulo}» en Spotify`);
+    const body = JSON.stringify({ uris: ['spotify:track:' + t.id] });
+    try {
+      await spApi('/me/player/play' + (sp.device ? '?device_id=' + encodeURIComponent(sp.device) : ''), { method: 'PUT', body });
+    } catch (e) {
+      if (e.status !== 404) throw e;
+      await spApi('/me/player/play?device_id=' + encodeURIComponent(await spElegirDispositivo()), { method: 'PUT', body });
+    }
+  }, `▶ Sonando: ${s.titulo}`);
+}
+
+const spPausa = () => spApi('/me/player/pause' + (sp.device ? '?device_id=' + encodeURIComponent(sp.device) : ''), { method: 'PUT' });
+
+async function spResolverTodas() {
+  if (ui.spResolviendo) return;
+  ui.spResolviendo = true;
+  let n = 0;
+  try {
+    for (const s of SONGS) {
+      await spBuscar(s);
+      spEstado(`Buscando canciones en Spotify… ${++n}/${SONGS.length}`);
+    }
+    spEstado(`✓ Listo: ${n} canciones buscadas.`);
+  } catch (e) {
+    spEstado('⚠ ' + e.message);
+  }
+  ui.spResolviendo = false;
+  if (ui.vista === 'ajustes') render();
+}
+
+const cancionActual = () => { const g = estado.partidas[estado.actual]; return g.sorteadas.length ? SONGS[g.sorteadas[g.sorteadas.length - 1]] : null; };
+
+function spotifyPanelHTML() {
+  const estadoHTML = `<p id="sp-estado" class="sp-estado">${esc(ui.spMsg || '')}</p>`;
+  if (!spConectado()) {
+    return `<p>Si conectás Spotify, la app hace sonar cada canción en el Spotify del iPad sin salir de acá. <b>Para eso hace falta Spotify Premium</b>; sin Premium igual sirve para que el botón abra cada canción directo en vez de buscarla.</p>
+      <ol class="pasos">
+        <li>Entrá a <b>developer.spotify.com/dashboard</b> con tu cuenta de Spotify y tocá <b>Create app</b>.</li>
+        <li>Nombre y descripción: lo que quieras (por ejemplo "Bingo Aneley").</li>
+        <li>En <b>Redirect URIs</b> pegá exactamente esto y tocá <b>Add</b>: <code>${esc(SP_REDIRECT)}</code></li>
+        <li>En las APIs marcá <b>Web API</b>, aceptá los términos y guardá.</li>
+        <li>Copiá el <b>Client ID</b> de la app${CONFIG.spotifyClientId ? '' : ' y pegalo acá'}.</li>
+      </ol>
+      ${CONFIG.spotifyClientId ? '' : `<form class="rapido" data-form="spotify"><input name="clientId" placeholder="Client ID" value="${esc(sp.clientId || '')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">Guardar</button></form>`}
+      <div class="reg" style="margin-top:12px"><button class="btn big" data-act="sp-login" ${spClientId() ? '' : 'disabled'}>Conectar con Spotify</button></div>
+      ${estadoHTML}`;
+  }
+  const filas = SONGS.map(s => ({ s, r: s.spotify ? { id: s.spotify } : sp.ids?.[spClave(s)] }));
+  const buscadas = filas.filter(x => x.r).length;
+  const dudosas = filas.filter(x => x.r && spDudosa(x.s, x.r));
+  const fila = ({ s, r }) => `<li class="${spDudosa(s, r) ? 'dudosa' : ''}">${esc(s.titulo)} — ${esc(s.artista)} <span class="dim">→ ${r ? r.nombre ? `${esc(r.nombre)} — ${esc(r.artistas)}` : 'id fijo' : 'sin buscar'}</span></li>`;
+  return `<p>✓ Conectado${sp.sinPremium ? ' (sin Premium: los botones abren la canción directo en Spotify)' : ''}.</p>
+    ${sp.sinPremium ? '' : `<div class="form-row"><label><input id="sp-autoplay" type="checkbox" ${sp.autoplay !== false ? 'checked' : ''}> Que suene sola al sacar cada canción</label></div>
+    <p class="dim">Antes de empezar, abrí Spotify en el iPad y poné play a cualquier tema, así la app lo encuentra.</p>`}
+    <div class="reg">
+      <button class="btn okb" data-act="sp-resolver" ${ui.spResolviendo ? 'disabled' : ''}>Buscar las ${SONGS.length} canciones en Spotify</button>
+      <button class="btn ghost" data-act="sp-logout">Desconectar</button>
+    </div>
+    ${estadoHTML}
+    ${buscadas ? `<p>${buscadas}/${SONGS.length} canciones encontradas.${dudosas.length ? ` <b>Revisá las ${dudosas.length} en rojo</b>: Spotify devolvió algo que parece otra canción.` : ' Todas coinciden.'}</p>
+      ${dudosas.length ? `<ol class="sp-lista">${dudosas.map(fila).join('')}</ol>` : ''}
+      <details><summary>Ver todas</summary><ol class="sp-lista">${filas.map(fila).join('')}</ol></details>` : ''}`;
+}
+
 // Flor plana de 5 pétalos (como las de la torta de referencia)
 const flor = (petalo, centro, cls = '') => `<svg class="flor ${cls}" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="${petalo}">${
   [0, 72, 144, 216, 288].map(a => `<ellipse rx="17" ry="27" cy="-23" transform="rotate(${a})"/>`).join('')}</g><circle r="12" fill="${centro}"/></svg>`;
-const spotifyBtn = (s, cls, label) => `<a class="${cls}" href="${esc(spotifyHref(s))}" target="_blank" rel="noopener">${label}</a>`;
 
 /* ---------- vistas ---------- */
 function render() {
@@ -531,18 +747,21 @@ function pillsHTML() {
 function vJuego() {
   const p = estado.actual, g = estado.partidas[p], r = resumen(p);
   const ult = g.sorteadas.length ? SONGS[g.sorteadas[g.sorteadas.length - 1]] : null;
-  const quedan = SONGS.length - g.sorteadas.length;
+  const quedan = POOLS[p].length - g.sorteadas.length;
   const now = ult
     ? `<div class="turno">Canción ${r.t} <span>· quedan ${quedan}</span></div>
        <div class="titulo">${esc(ult.titulo)}</div><div class="artista">${esc(ult.artista)}</div>`
-    : `<div class="turno">Partida ${p + 1}</div><div class="titulo dim">Lista para empezar</div><div class="artista">${SONGS.length} canciones en juego</div>`;
+    : `<div class="turno">Partida ${p + 1}</div><div class="titulo dim">Lista para empezar</div><div class="artista">${POOLS[p].length} canciones en juego</div>`;
   return `<div class="juego">
     <div>
       <div class="panel now">${flor('var(--fucsia)', 'var(--naranja)')}${flor('var(--naranja)', 'var(--fucsia)')}${now}
         <div class="acciones">
           <button class="btn big" data-act="sortear" ${r.terminada || !quedan ? 'disabled' : ''}>🎲 Sacar canción</button>
-          ${ult ? spotifyBtn(ult, 'btn spot', '▶ Abrir en Spotify') : ''}
+          ${!ult ? '' : spControl()
+            ? `<button class="btn spot" data-act="sp-play">▶ Reproducir</button><button class="btn spot" data-act="sp-pausa" aria-label="Pausa">⏸</button>`
+            : spotifyBtn(ult, 'btn spot', '▶ Abrir en Spotify')}
         </div>
+        ${ult && spControl() ? `<div class="sp-linea"><span id="sp-estado">${esc(ui.spMsg || '')}</span><a href="${esc(spotifyHref(ult))}" target="_blank" rel="noopener">abrir en la app de Spotify</a></div>` : ''}
       </div>
       ${bannerHTML(r, p)}
       <div class="panel hist"><h3>Ya sonaron (${g.sorteadas.length})</h3>
@@ -644,7 +863,7 @@ function resultadoHTML(n, p) {
   if (btns.length || notas.length) h += `<div class="reg">${btns.join('')}${notas.map(s => `<span class="dim">${s}</span>`).join('')}</div>`;
 
   h += `<div class="panel">
-    <div class="cv-head"><b>Cartón ${pad(n)}</b><span class="dim">${pd !== null ? `partida ${pd + 1} · ` : ''}código ${HUELLA}</span></div>
+    <div class="cv-head"><b>Cartón ${pad(n)}</b><span class="dim">${pd !== null ? `partida ${pd + 1} · ` : ''}código ${codigo()}</span></div>
     <div class="cv" style="--cols:${CONFIG.columnas}">${x.celdas.map((s, k) => {
       const on = turnOf[s] > 0;
       return `<div class="cell ${on ? 'on' : ''} ${enLinea.has(k) ? 'row-ok' : ''}"><b>${esc(SONGS[s].titulo)}</b><i>${esc(SONGS[s].artista)}</i>${on ? `<span class="k">#${turnOf[s]}</span>` : ''}</div>`;
@@ -670,7 +889,7 @@ function cartonImpresoHTML(n) {
     </aside>
     <div class="cp-main">
       <div class="cp-grid" style="grid-template-columns:repeat(${CONFIG.columnas},1fr);grid-template-rows:repeat(${CONFIG.filas},1fr)">${cells}</div>
-      <div class="cp-foot"><span>LÍNEA: ${CONFIG.columnas} en ${REGLA_LINEA} · BINGO: cartón completo</span><span>código ${HUELLA}</span></div>
+      <div class="cp-foot"><span>LÍNEA: ${CONFIG.columnas} en ${REGLA_LINEA} · BINGO: cartón completo</span><span>código ${codigo()}</span></div>
     </div>
   </article>`;
 }
@@ -704,14 +923,18 @@ function vAjustes() {
       <h3>Cartones</h3>
       <form data-form="ajustes">
         <div class="form-row"><label>Cartones por partida (jugadores) <input name="porPartida" type="number" min="1" max="500" value="${ajustes.porPartida}"></label></div>
-        <div class="form-row"><label><input name="nuevos" type="checkbox" ${ajustes.nuevos ? 'checked' : ''}> Cartón nuevo en cada partida</label></div>
+        ${CONFIG.cancionesSeparadas ? '' : `<div class="form-row"><label><input name="nuevos" type="checkbox" ${ajustes.nuevos ? 'checked' : ''}> Cartón nuevo en cada partida</label></div>`}
         <div class="form-row"><label>Segundos que suena cada canción <input name="segundos" type="number" min="5" max="600" value="${seg}"></label></div>
         <button class="btn okb">Guardar</button>
-        <p class="dim">Usá los mismos valores en el dispositivo donde imprimas y en el iPad. Código de esta configuración: <b>${HUELLA}</b> (sale impreso en cada cartón).</p>
+        <p class="dim">Usá los mismos valores en el dispositivo donde imprimas y en el iPad. Código de esta configuración: <b>${codigo()}</b> (sale impreso en cada cartón).</p>
       </form>
     </div>
     <div class="panel">
-      <h3>Duración estimada por partida (${ajustes.porPartida} cartones, ${SONGS.length} canciones)</h3>
+      <h3>Spotify</h3>
+      ${spotifyPanelHTML()}
+    </div>
+    <div class="panel">
+      <h3>Duración estimada por partida (${ajustes.porPartida} cartones, ${POOLS[0].length} canciones)</h3>
       <div class="stats">
         <div class="stat"><b>${sim.l1.toFixed(0)}</b><span>canciones hasta la 1ª línea (~${min(sim.l1)} min)</span></div>
         <div class="stat"><b>${sim.l2.toFixed(0)}</b><span>hasta la 2ª línea (~${min(sim.l2)} min)</span></div>
@@ -720,8 +943,9 @@ function vAjustes() {
       <p class="dim">Promedio de 400 partidas simuladas. Menos canciones en total o cartones más chicos acortan el juego.</p>
     </div>
     <div class="panel">
-      <h3>Canciones (${SONGS.length})</h3>
-      <details><summary>Ver lista</summary><ol>${SONGS.map(s => `<li>${esc(s.titulo)} — ${esc(s.artista)}</li>`).join('')}</ol></details>
+      <h3>Canciones (${SONGS.length}${CONFIG.cancionesSeparadas ? `, ${POOLS[0].length} por partida` : ''})</h3>
+      ${(CONFIG.cancionesSeparadas ? POOLS : [POOLS[0]]).map((pool, p) => `<details><summary>${CONFIG.cancionesSeparadas ? `Partida ${p + 1}` : 'Ver lista'} (${pool.length})</summary>
+        <ol>${pool.map(i => `<li>${esc(SONGS[i].titulo)} — ${esc(SONGS[i].artista)}</li>`).join('')}</ol></details>`).join('')}
     </div>
     <div class="panel">
       <h3>Reiniciar</h3>
@@ -928,11 +1152,19 @@ const acciones = {
   sortear: () => {
     const g = estado.partidas[estado.actual];
     if (g.bingos.length >= CONFIG.ganadoresBingo) return;
-    const usadas = new Set(g.sorteadas), libres = SONGS.filter(s => !usadas.has(s.i));
+    const usadas = new Set(g.sorteadas), libres = POOLS[estado.actual].filter(i => !usadas.has(i));
     if (!libres.length) return;
-    g.sorteadas.push(libres[Math.floor(azar() * libres.length)].i);
+    const elegida = libres[Math.floor(azar() * libres.length)];
+    g.sorteadas.push(elegida);
     guardar();
+    if (spControl() && sp.autoplay !== false) spPlay(SONGS[elegida]);
   },
+  'sp-cancion': el => { spPlay(SONGS[+el.dataset.i]); return false; },
+  'sp-play': () => { const s = cancionActual(); if (s) spPlay(s); return false; },
+  'sp-pausa': () => { spAccion(spPausa, '⏸ En pausa'); return false; },
+  'sp-login': () => { spLogin(); return false; },
+  'sp-logout': () => { sp = { clientId: sp.clientId, ids: sp.ids }; spGuardar(); },
+  'sp-resolver': () => { spResolverTodas(); return false; },
   deshacer: () => {
     const g = estado.partidas[estado.actual];
     if (!g.sorteadas.length) return;
@@ -994,16 +1226,22 @@ document.addEventListener('submit', e => {
   } else if (kind === 'ajustes') {
     ajustes = {
       porPartida: clamp(parseInt(f.porPartida.value, 10) || 1, 1, 500),
-      nuevos: f.nuevos.checked,
+      nuevos: CONFIG.cancionesSeparadas || f.nuevos.checked,
       segundos: clamp(parseInt(f.segundos.value, 10) || 45, 5, 600),
     };
     save(KEY_AJ, ajustes);
+    cache.clear();
     ui.desde = 1; ui.hasta = total();
+    render();
+  } else if (kind === 'spotify') {
+    sp.clientId = f.clientId.value.trim();
+    spGuardar();
     render();
   }
 });
 
 document.addEventListener('change', e => {
+  if (e.target.id === 'sp-autoplay') { sp.autoplay = e.target.checked; spGuardar(); return; }
   if (e.target.id === 'imp-desde') ui.desde = parseInt(e.target.value, 10) || 1;
   else if (e.target.id === 'imp-hasta') ui.hasta = parseInt(e.target.value, 10) || total();
   else return;
@@ -1027,6 +1265,7 @@ if (SONGS.length < POR_CARTON) {
   document.body.innerHTML = `<p style="padding:20px">Hacen falta al menos ${POR_CARTON} canciones para armar cartones de ${CONFIG.filas}×${CONFIG.columnas}; hay ${SONGS.length}.</p>`;
 } else {
   render();
+  spCallback().then(cambio => { if (cambio) render(); });
 }
 </script>
 </body>

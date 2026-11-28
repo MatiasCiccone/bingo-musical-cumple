@@ -553,6 +553,7 @@ async function spLogin() {
     client_id: spClientId(), response_type: 'code', redirect_uri: SP_REDIRECT,
     code_challenge_method: 'S256', code_challenge: challenge,
     scope: 'user-modify-playback-state user-read-playback-state',
+    show_dialog: 'true', // siempre muestra con qué cuenta se conecta, por si Safari tiene abierta la cuenta del dashboard
   });
 }
 
@@ -696,7 +697,9 @@ function spotifyPanelHTML() {
         <li>Nombre y descripción: lo que quieras (por ejemplo "Bingo Aneley").</li>
         <li>En <b>Redirect URIs</b> pegá exactamente esto y tocá <b>Add</b>: <code>${esc(SP_REDIRECT)}</code></li>
         <li>En las APIs marcá <b>Web API</b>, aceptá los términos y guardá.</li>
+        <li>Si la app la creó otra cuenta: en el dashboard, <b>User Management</b> → agregá nombre y email de la cuenta Premium que va a reproducir.</li>
         <li>Copiá el <b>Client ID</b> de la app${CONFIG.spotifyClientId ? '' : ' y pegalo acá'}.</li>
+        <li>Al conectar, entrá con la <b>cuenta que tiene abierta el Spotify del iPad</b> (si aparece otra, tocá «¿No sos vos?»).</li>
       </ol>
       ${CONFIG.spotifyClientId ? '' : `<form class="rapido" data-form="spotify"><input name="clientId" placeholder="Client ID" value="${esc(sp.clientId || '')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">Guardar</button></form>`}
       <div class="reg" style="margin-top:12px"><button class="btn big" data-act="sp-login" ${spClientId() ? '' : 'disabled'}>Conectar con Spotify</button></div>

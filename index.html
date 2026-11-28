@@ -28,6 +28,8 @@ const CONFIG = {
   cartonesPorPartida: 30,
   cartonesNuevosPorPartida: true,
   segundosPorCancion: 45,
+  // Premios numerados que se sortean con la ruleta (entre las 3 partidas, sin repetir)
+  premios: { lineas: 6, bingos: 3 },
   // [artista, título, id de Spotify opcional (lo que sigue a open.spotify.com/track/)]
   // Mayoría argentinas, todas en español, de 1990 en adelante.
   canciones: [
@@ -232,6 +234,31 @@ input { font: inherit; }
 details summary { cursor: pointer; color: var(--dim); }
 details ol { columns: 2 260px; font-size: 14px; color: var(--dim); }
 
+/* ---------- ruleta de premios ---------- */
+.premio { flex-wrap: wrap; }
+.tag { background: var(--accent2); color: #2b1d00; border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 14px; }
+.chip-r { border: 0; border-radius: 999px; padding: 6px 12px; background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; }
+.libres { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
+#modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; overflow: hidden;
+  background: rgba(10, 6, 25, .85); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+#modal[hidden] { display: none; }
+.r-box { position: relative; z-index: 1; background: var(--panel); border-radius: 24px; padding: 22px; width: min(560px, 100%); text-align: center; }
+.r-tit { font-size: 22px; font-weight: 800; margin-bottom: 14px; }
+.r-unico { color: var(--dim); font-size: 18px; margin: 20px 0 8px; }
+.r-wheel { position: relative; width: min(440px, 78vw, 56vh); aspect-ratio: 1; margin: 0 auto 14px; }
+.r-wheel svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 10px 30px rgba(0,0,0,.5)); }
+.r-ptr { position: absolute; top: -8px; left: 50%; z-index: 2; width: 0; height: 0; transform: translateX(-50%); transform-origin: 50% 0;
+  border-left: 18px solid transparent; border-right: 18px solid transparent; border-top: 36px solid #fff; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+.r-num { fill: #fff; font-size: 30px; font-weight: 900; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: rgba(0,0,0,.35); stroke-width: 4px; }
+.r-hub { font-size: 16px; text-anchor: middle; dominant-baseline: central; }
+.r-wheel path.win { stroke: #fff; stroke-width: 6; }
+.r-res { font-size: 17px; color: var(--dim); min-height: 30px; margin-bottom: 14px; }
+.r-res.show { font-size: 42px; font-weight: 900; color: var(--accent2); animation: pop .5s ease-out; }
+.r-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.conf { position: fixed; top: -16px; width: 10px; height: 16px; border-radius: 2px; pointer-events: none; z-index: 2; animation: caer linear forwards; }
+@keyframes caer { to { transform: translate(var(--x), 108vh) rotate(var(--r)); } }
+@keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
 /* ---------- cartones (impresión) ---------- */
 .controles .fila-ctrl { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .controles input { width: 90px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 10px; }
@@ -267,6 +294,7 @@ details ol { columns: 2 260px; font-size: 14px; color: var(--dim); }
 </head>
 <body>
 <div id="app"></div>
+<div id="modal" hidden></div>
 <script>
 'use strict';
 
@@ -485,13 +513,17 @@ function bannerHTML(r, p) {
 
 function premiosHTML(p) {
   const g = estado.partidas[p];
+  const libres = { lineas: premiosLibres('lineas'), bingos: premiosLibres('bingos') };
+  const premio = (w, tipo, i) => w.premio ? `<span class="tag">🎁 ${w.premio}</span>`
+    : libres[tipo].length ? `<button class="chip-r" data-act="ruleta" data-tipo="${tipo}" data-i="${i}">🎡 Ruleta</button>` : '';
   const row = (label, w, tipo, i) => `<div class="premio ${w ? 'ok' : ''}"><span>${label}</span>${w
-    ? `<b>Cartón ${pad(w.carton)}</b><small>canción ${w.turno}</small><button class="x" data-act="quitar" data-tipo="${tipo}" data-i="${i}" aria-label="Quitar ganador">✕</button>`
+    ? `<b>Cartón ${pad(w.carton)}</b>${premio(w, tipo, i)}<small>canción ${w.turno}</small><button class="x" data-act="quitar" data-tipo="${tipo}" data-i="${i}" aria-label="Quitar ganador">✕</button>`
     : '<em>—</em>'}</div>`;
   let h = '';
-  for (let i = 0; i < CONFIG.ganadoresLinea; i++) h += row(`Línea ${i + 1}`, g.lineas[i], 'lineas', i);
-  for (let i = 0; i < CONFIG.ganadoresBingo; i++) h += row(CONFIG.ganadoresBingo > 1 ? `Bingo ${i + 1}` : 'Bingo', g.bingos[i], 'bingos', i);
-  return `<div class="panel"><h3>Ganadores · partida ${p + 1}</h3>${h}</div>`;
+  for (let i = 0; i < Math.max(CONFIG.ganadoresLinea, g.lineas.length); i++) h += row(`Línea ${i + 1}`, g.lineas[i], 'lineas', i);
+  for (let i = 0; i < Math.max(CONFIG.ganadoresBingo, g.bingos.length); i++) h += row(CONFIG.ganadoresBingo > 1 ? `Bingo ${i + 1}` : 'Bingo', g.bingos[i], 'bingos', i);
+  return `<div class="panel"><h3>Ganadores · partida ${p + 1}</h3>${h}
+    <div class="libres">Premios sin entregar · Línea: ${libres.lineas.join(', ') || '—'} · Bingo: ${libres.bingos.join(', ') || '—'}</div></div>`;
 }
 
 function vValidar() {
@@ -624,6 +656,188 @@ function vAjustes() {
     </div>`;
 }
 
+/* ---------- sonido (Web Audio, sin archivos) ---------- */
+let actx = null;
+function audio() {
+  try {
+    if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; actx = new AC(); }
+    if (actx.state === 'suspended') actx.resume();
+  } catch {}
+  return actx;
+}
+function tono(freq, t0, dur, { tipo = 'square', vol = 0.2, hasta = null } = {}) {
+  if (!actx) return;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = tipo;
+  o.frequency.setValueAtTime(freq, t0);
+  if (hasta) o.frequency.exponentialRampToValueAtTime(hasta, t0 + dur);
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.02);
+}
+const sTick = () => actx && tono(1500, actx.currentTime, 0.035, { vol: 0.12 });
+const sTroll = () => actx && tono(160, actx.currentTime, 0.4, { tipo: 'sawtooth', vol: 0.2, hasta: 950 });
+function sFanfarria() {
+  if (!actx) return;
+  const t = actx.currentTime;
+  [523, 659, 784].forEach((f, i) => tono(f, t + i * 0.11, 0.16, { tipo: 'triangle', vol: 0.28 }));
+  [523, 659, 784, 1047].forEach(f => tono(f, t + 0.36, 1.1, { tipo: 'triangle', vol: 0.15 }));
+}
+
+/* ---------- ruleta de premios ---------- */
+const NOMBRE_TIPO = { lineas: 'línea', bingos: 'bingo' };
+const COLORES = ['#ff4fa3', '#7b2ff7', '#ffcf3f', '#3ddc97', '#38bdf8', '#ff7a59', '#a78bfa', '#f472b6', '#facc15'];
+const mod360 = x => ((x % 360) + 360) % 360;
+const easeOutQuart = u => 1 - Math.pow(1 - u, 4);
+const easeOutCubic = u => 1 - Math.pow(1 - u, 3);
+const easeOutBack = u => 1 + 2.70158 * Math.pow(u - 1, 3) + 1.70158 * Math.pow(u - 1, 2);
+const lineal = u => u;
+
+function premiosLibres(tipo) {
+  const usados = new Set(estado.partidas.flatMap(g => g[tipo].map(w => w.premio).filter(Boolean)));
+  return Array.from({ length: CONFIG.premios[tipo] }, (_, i) => i + 1).filter(n => !usados.has(n));
+}
+
+// La rueda gira en sentido horario (R crece). El puntero está arriba y apunta al ángulo mod360(-R) de la rueda;
+// el segmento i ocupa [i*seg, (i+1)*seg). Devuelve las fases de la animación para terminar en el segmento k.
+// modo 'normal': frena y listo. 'adelante': casi se frena antes de k, se arrastra y salta a k.
+// 'atras': se pasa de k, parece que frenó en el vecino y vuelve de golpe a k.
+function planGiro(R, N, k, modo, vueltas) {
+  const seg = 360 / N;
+  const hacia = (p, extra) => { const r = R + extra * 360; return r + mod360(-p - r); };
+  if (modo === 'normal') return [{ to: hacia(k * seg + seg * (0.2 + azar() * 0.6), vueltas), dur: 5500, ease: easeOutQuart }];
+  if (modo === 'adelante') {
+    const fake = hacia(((k + 1) % N) * seg + seg * 0.16, vueltas), creep = fake + seg * 0.11;
+    return [{ to: fake, dur: 4800, ease: easeOutCubic }, { to: creep, dur: 1100, ease: lineal },
+      { to: creep + seg * 0.55, dur: 380, ease: easeOutBack, sonido: sTroll }];
+  }
+  const fake = hacia(((k - 1 + N) % N) * seg + seg * 0.85, vueltas), creep = fake + seg * 0.03;
+  return [{ to: fake, dur: 4800, ease: easeOutCubic }, { to: creep, dur: 900, ease: lineal },
+    { to: creep - seg * 0.58, dur: 420, ease: easeOutBack, sonido: sTroll }];
+}
+
+let ruleta = null;
+
+function segmentosSVG(libres) {
+  const N = libres.length, seg = 360 / N, r = 100;
+  const pt = a => { const t = a * Math.PI / 180; return `${(r * Math.sin(t)).toFixed(2)} ${(-r * Math.cos(t)).toFixed(2)}`; };
+  return libres.map((n, i) => {
+    const a0 = i * seg, a1 = (i + 1) * seg, mid = a0 + seg / 2;
+    return `<path data-seg="${i}" d="M0 0 L${pt(a0)} A${r} ${r} 0 ${seg > 180 ? 1 : 0} 1 ${pt(a1)} Z" fill="${COLORES[(n - 1) % COLORES.length]}" stroke="#fff" stroke-width="1.5"/>
+      <text class="r-num" transform="rotate(${mid}) translate(0 -64)">${n}</text>`;
+  }).join('');
+}
+
+function abrirRuleta(p, tipo, i) {
+  const w = estado.partidas[p][tipo][i];
+  if (!w || w.premio) return;
+  const libres = premiosLibres(tipo);
+  if (!libres.length) return;
+  audio();
+  ruleta = { p, tipo, i, libres, R: 0, seg: 360 / libres.length, ultimo: 0, girando: false };
+  const m = $('#modal');
+  const cab = `<div class="r-tit">🎉 Cartón ${pad(w.carton)} ganó ${tipo === 'lineas' ? 'una LÍNEA' : 'el BINGO'}</div>`;
+  m.hidden = false;
+  if (libres.length === 1) {
+    asignarPremio(libres[0]);
+    m.innerHTML = `<div class="r-box">${cab}<div class="r-unico">Queda un solo premio de ${NOMBRE_TIPO[tipo]}</div>
+      <div class="r-res show">🎁 Premio Nº ${libres[0]}</div><div class="r-btns"><button class="btn big" data-r="cerrar">¡Listo!</button></div></div>`;
+    sFanfarria(); confeti();
+    return;
+  }
+  m.innerHTML = `<div class="r-box">${cab}
+    <div class="r-wheel"><div class="r-ptr"></div>
+      <svg viewBox="-106 -106 212 212"><g id="r-g">${segmentosSVG(libres)}</g><circle r="17" fill="#160f2e" stroke="#fff" stroke-width="3"/><text class="r-hub">🎁</text></svg>
+    </div>
+    <div class="r-res">Premios de ${NOMBRE_TIPO[tipo]} que quedan: ${libres.join(', ')}</div>
+    <div class="r-btns"><button class="btn big" data-r="girar">🎡 ¡Girar!</button><button class="btn ghost" data-r="cerrar">Más tarde</button></div>
+  </div>`;
+}
+
+function asignarPremio(n) {
+  estado.partidas[ruleta.p][ruleta.tipo][ruleta.i].premio = n;
+  guardar();
+  render();
+}
+
+function moverRueda(R) {
+  ruleta.R = R;
+  $('#r-g').setAttribute('transform', `rotate(${R})`);
+  const idx = Math.floor(mod360(-R) / ruleta.seg);
+  if (idx !== ruleta.ultimo) {
+    ruleta.ultimo = idx;
+    sTick();
+    const ptr = $('.r-ptr');
+    if (ptr && ptr.animate) ptr.animate([{ transform: 'translateX(-50%) rotate(-22deg)' }, { transform: 'translateX(-50%) rotate(0)' }], { duration: 140 });
+  }
+}
+
+function girar() {
+  const r = ruleta;
+  if (!r || r.girando) return;
+  r.girando = true;
+  audio();
+  $('#modal .r-btns').innerHTML = '';
+  $('#modal .r-res').textContent = '¡Girando!';
+  const N = r.libres.length, k = Math.floor(azar() * N);
+  const x = azar(), modo = x < 0.5 ? 'normal' : x < 0.75 ? 'adelante' : 'atras';
+  const fases = planGiro(r.R, N, k, modo, 5 + Math.floor(azar() * 3));
+  let i = 0, t0 = null, desde = r.R;
+  const frame = ts => {
+    const f = fases[i];
+    if (t0 === null) { t0 = ts; desde = r.R; if (f.sonido) f.sonido(); }
+    const u = Math.min(1, (ts - t0) / f.dur);
+    moverRueda(desde + (f.to - desde) * f.ease(u));
+    if (u >= 1) { i++; t0 = null; if (i >= fases.length) return terminarGiro(); }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+function terminarGiro() {
+  const r = ruleta, idx = Math.floor(mod360(-r.R) / r.seg), n = r.libres[idx];
+  const seg = $(`#r-g path[data-seg="${idx}"]`);
+  if (seg) seg.classList.add('win');
+  asignarPremio(n);
+  const res = $('#modal .r-res');
+  res.textContent = `🎁 ¡Premio Nº ${n}!`;
+  res.classList.add('show');
+  $('#modal .r-btns').innerHTML = '<button class="btn big" data-r="cerrar">¡Listo!</button>';
+  r.girando = false;
+  sFanfarria(); confeti();
+}
+
+function cerrarRuleta() {
+  if (ruleta && ruleta.girando) return;
+  ruleta = null;
+  const m = $('#modal');
+  m.hidden = true; m.innerHTML = '';
+}
+
+function confeti() {
+  const m = $('#modal');
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement('i');
+    c.className = 'conf';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.background = COLORES[i % COLORES.length];
+    c.style.animationDelay = Math.random() * 0.5 + 's';
+    c.style.animationDuration = 1.8 + Math.random() * 1.6 + 's';
+    c.style.setProperty('--x', (Math.random() * 240 - 120) + 'px');
+    c.style.setProperty('--r', (Math.random() * 1080 - 540) + 'deg');
+    m.appendChild(c);
+    setTimeout(() => c.remove(), 4200);
+  }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-r]');
+  if (!b) return;
+  if (b.dataset.r === 'girar') girar();
+  else if (b.dataset.r === 'cerrar') cerrarRuleta();
+});
+
 /* ---------- acciones ---------- */
 function abrirValidacion(n) {
   ui.vista = 'validar'; ui.valCarton = n; ui.valTexto = String(n);
@@ -659,14 +873,16 @@ const acciones = {
     else if (ui.valTexto.length < 4) { ui.valTexto = (ui.valTexto + k).replace(/^0+/, ''); ui.valCarton = null; }
   },
   registrar: el => {
-    const g = estado.partidas[estado.actual], tipo = el.dataset.tipo;
+    const p = estado.actual, g = estado.partidas[p], tipo = el.dataset.tipo;
     g[tipo].push({ carton: ui.valCarton, turno: g.sorteadas.length });
     guardar();
     ui.vista = 'juego'; ui.valCarton = null; ui.valTexto = '';
+    abrirRuleta(p, tipo, g[tipo].length - 1);
   },
+  ruleta: el => { abrirRuleta(estado.actual, el.dataset.tipo, +el.dataset.i); return false; },
   quitar: el => {
-    const g = estado.partidas[estado.actual], tipo = el.dataset.tipo, i = +el.dataset.i;
-    if (!confirm(`¿Quitar el cartón ${g[tipo][i].carton} de los ganadores?`)) return false;
+    const g = estado.partidas[estado.actual], tipo = el.dataset.tipo, i = +el.dataset.i, w = g[tipo][i];
+    if (!confirm(`¿Quitar el cartón ${w.carton} de los ganadores?${w.premio ? ` El premio Nº ${w.premio} vuelve a la ruleta.` : ''}`)) return false;
     g[tipo].splice(i, 1);
     guardar();
   },

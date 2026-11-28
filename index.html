@@ -20,7 +20,7 @@
    tiene que coincidir con el que muestra la app en "Ajustes".
    ===================================================================== */
 // Se sube en cada publicación: sirve para saber si el iPad tiene la última versión (se ve en Ajustes).
-const VERSION = 14;
+const VERSION = 15;
 
 const CONFIG = {
   titulo: 'Bingo Musical',
@@ -267,13 +267,13 @@ input { font: inherit; color: var(--ink); }
 
 .premio { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 0; border-top: 2px solid var(--line); }
 .premio:first-of-type { border-top: 0; }
-.premio > span { width: 64px; color: var(--dim); }
+.premio > span:first-child { width: 64px; flex: none; color: var(--dim); }
 .premio em { color: var(--dim); font-style: normal; }
 .premio.ok b { color: var(--fucsia); font-size: 18px; }
-.premio small { color: var(--dim); }
+.premio small { color: var(--dim); white-space: nowrap; }
 .premio .x { margin-left: auto; border: 0; background: none; color: var(--dim); padding: 4px 8px; }
-.tag { background: var(--naranja); color: #fff; border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 14px; }
-.chip-r { border: 0; border-radius: 999px; padding: 6px 12px; background: var(--fucsia); color: #fff; font-weight: 700; font-size: 14px; }
+.tag { white-space: nowrap; flex: none; background: var(--naranja); color: #fff; border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 14px; }
+.chip-r { white-space: nowrap; flex: none; border: 0; border-radius: 999px; padding: 6px 12px; background: var(--fucsia); color: #fff; font-weight: 700; font-size: 14px; }
 .libres { color: var(--dim); font-size: 13px; border-top: 2px solid var(--line); padding-top: 10px; margin-top: 4px; }
 
 .rapido { display: flex; gap: 8px; }
@@ -1065,10 +1065,18 @@ let actx = null;
 function audio() {
   try {
     if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; actx = new AC(); }
-    if (actx.state === 'suspended') actx.resume();
+    if (actx.state !== 'running') {
+      actx.resume();
+      const mudo = actx.createBufferSource();
+      mudo.buffer = actx.createBuffer(1, 1, 22050);
+      mudo.connect(actx.destination);
+      mudo.start(0);
+    }
   } catch {}
   return actx;
 }
+// touchend y click son los gestos que el iPad acepta para habilitar sonido.
+document.addEventListener('touchend', () => { if (ruleta) audio(); }, { passive: true });
 function tono(freq, t0, dur, { tipo = 'square', vol = 0.2, hasta = null } = {}) {
   if (!actx) return;
   const o = actx.createOscillator(), g = actx.createGain();
@@ -1243,6 +1251,7 @@ function confeti() {
 }
 
 document.addEventListener('click', e => {
+  if (ruleta) audio();
   const b = e.target.closest('[data-r]');
   if (!b) return;
   if (b.dataset.r === 'girar') girar();

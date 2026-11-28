@@ -37,6 +37,7 @@ const CONFIG = {
   cancionesSeparadas: true,
   // Client ID de la app de Spotify (developer.spotify.com). Vacío = se carga desde Ajustes.
   spotifyClientId: '',
+  spotifyPais: 'AR', // país donde se buscan las canciones
   segundosPorCancion: 45,
   // Premios numerados que se sortean con la ruleta (entre las 3 partidas, sin repetir)
   premios: { lineas: 6, bingos: 3 },
@@ -218,7 +219,7 @@ input { font: inherit; color: var(--ink); }
 .panel h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); }
 .btn { border: 2px solid transparent; border-radius: 14px; padding: 12px 18px; background: var(--manteca); color: var(--ink); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
 .btn:active:not(:disabled) { transform: translateY(2px); }
-.btn.big { font: 600 24px var(--f-display); padding: 16px 28px; background: var(--fucsia); color: #fff; flex: 1 1 260px; }
+.btn.big { font: 600 24px var(--f-display); padding: 16px 28px; background: var(--fucsia); color: #fff; flex: 1 1 220px; }
 .btn.spot { background: var(--ink); color: var(--manteca); font-size: 18px; padding: 18px 22px; }
 .btn.ghost { background: none; border-color: var(--line); color: var(--dim); }
 .btn.danger { background: none; border-color: var(--bad); color: var(--bad); }
@@ -605,7 +606,7 @@ async function spBuscar(s) {
   const k = spClave(s);
   if (sp.ids?.[k]) return sp.ids[k];
   for (const q of [`track:${s.titulo} artist:${spArtista(s)}`, `${s.titulo} ${spArtista(s)}`]) {
-    const j = await spApi('/search?' + new URLSearchParams({ q, type: 'track', limit: '1', market: 'from_token' }));
+    const j = await spApi('/search?' + new URLSearchParams({ q, type: 'track', limit: '1', market: CONFIG.spotifyPais }));
     const t = j?.tracks?.items?.[0];
     if (t) {
       const r = { id: t.id, nombre: t.name, artistas: t.artists.map(a => a.name).join(', ') };
@@ -751,7 +752,7 @@ function render() {
 function pillsHTML() {
   return `<div class="pills">${estado.partidas.map((g, i) => {
     const fin = g.bingos.length >= CONFIG.ganadoresBingo, [a, b] = rango(i);
-    const st = fin ? 'terminada ✓' : g.sorteadas.length ? `${g.sorteadas.length} canciones` : 'sin empezar';
+    const st = fin ? 'terminada ✓' : g.sorteadas.length ? `${g.sorteadas.length} ${g.sorteadas.length === 1 ? 'canción' : 'canciones'}` : 'sin empezar';
     return `<button data-act="partida" data-p="${i}" class="pill ${i === estado.actual ? 'on' : ''} ${fin ? 'fin' : ''}">Partida ${i + 1}<small>${st}${ajustes.nuevos ? ` · cartones ${a}–${b}` : ''}</small></button>`;
   }).join('')}</div>`;
 }
@@ -770,7 +771,7 @@ function vJuego() {
         <div class="acciones">
           <button class="btn big" data-act="sortear" ${r.terminada || !quedan ? 'disabled' : ''}>🎲 Sacar canción</button>
           ${!ult ? '' : spControl()
-            ? `<button class="btn spot" data-act="sp-play">▶ Reproducir</button><button class="btn spot" data-act="sp-pausa" aria-label="Pausa">⏸</button>`
+            ? `<button class="btn spot" data-act="sp-play">▶ Reproducir</button><button class="btn spot" data-act="sp-pausa" aria-label="Pausa"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect width="5" height="18" rx="1.5" fill="currentColor"/><rect x="11" width="5" height="18" rx="1.5" fill="currentColor"/></svg></button>`
             : spotifyBtn(ult, 'btn spot', '▶ Abrir en Spotify')}
         </div>
         ${ult && spControl() ? `<div class="sp-linea"><span id="sp-estado">${esc(ui.spMsg || '')}</span><a href="${esc(spotifyHref(ult))}" target="_blank" rel="noopener">abrir en la app de Spotify</a></div>` : ''}

@@ -20,7 +20,7 @@
    tiene que coincidir con el que muestra la app en "Ajustes".
    ===================================================================== */
 // Se sube en cada publicación: sirve para saber si el iPad tiene la última versión (se ve en Ajustes).
-const VERSION = 12;
+const VERSION = 13;
 
 const CONFIG = {
   titulo: 'Bingo Musical',
@@ -207,6 +207,9 @@ input { font: inherit; color: var(--ink); }
 .avatar { width: 60px; height: 60px; border-radius: 50%; background: var(--rosa); border: 3px solid var(--fucsia); object-fit: cover; object-position: 50% 20%; }
 .brand h1 { margin: 0; font: 700 28px/1 var(--f-display); color: var(--fucsia); }
 .brand .sub { color: var(--naranja); font: 600 16px var(--f-display); margin-top: 2px; }
+.top-der { display: flex; gap: 8px; align-items: center; }
+.btn.pantalla { width: 50px; height: 50px; padding: 0; flex: none; background: var(--panel); border-color: var(--line); color: var(--ink); }
+.btn.pantalla .ico { width: 20px; height: 20px; }
 .tabs { display: flex; gap: 4px; background: var(--panel); border: 2px solid var(--line); padding: 4px; border-radius: 14px; flex-wrap: wrap; }
 .tabs button { border: 0; background: none; padding: 10px 16px; border-radius: 10px; color: var(--dim); font-weight: 600; }
 .tabs button.on { background: var(--ink); color: var(--manteca); }
@@ -531,12 +534,25 @@ function simular(p, veces = 400) {
   return { l1: s1 / veces, l2: s2 / veces, bingo: sb / veces };
 }
 
+/* ---------- pantalla completa (Safari en iPad la permite; en iPhone no) ---------- */
+const raiz = () => document.documentElement;
+const puedeCompleta = () => !!raiz() && !!(raiz().requestFullscreen || raiz().webkitRequestFullscreen);
+const enCompleta = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function alternarCompleta() {
+  try {
+    if (enCompleta()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { const r = raiz(); const p = (r.requestFullscreen || r.webkitRequestFullscreen).call(r); if (p && p.catch) p.catch(() => {}); }
+  } catch {}
+}
+
 /* ---------- íconos ---------- */
 const ICO = {
   play: '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4.5 2.3v11.4a.8.8 0 0 0 1.2.7l9.3-5.7a.8.8 0 0 0 0-1.4L5.7 1.6a.8.8 0 0 0-1.2.7z"/></svg>',
   pausa: '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect fill="currentColor" x="3" y="2" width="3.8" height="12" rx="1"/><rect fill="currentColor" x="9.2" y="2" width="3.8" height="12" rx="1"/></svg>',
   deshacer: '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5 1.8 5.7 5 8.9"/><path d="M2 5.7h7.6a4.2 4.2 0 0 1 0 8.4H7"/></svg>',
   cerrar: '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"/></svg>',
+  completa: '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg>',
+  salir: '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 1.5v4h-4M14.5 5.5h-4v-4M10.5 14.5v-4h4M1.5 10.5h4v4"/></svg>',
   borrar: '<svg class="ico" viewBox="0 0 24 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7.5 1.5H21a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H7.5L1.5 8z"/><path d="m11 5 6 6M17 5l-6 6"/></svg>',
 };
 
@@ -814,7 +830,10 @@ function render() {
   $('#app').innerHTML = `
     <header class="top">
       <div class="brand"><img class="avatar" src="assets/memoji.webp" alt=""><div><h1>${esc(CONFIG.titulo)}</h1><div class="sub">${esc(CONFIG.festejado)}</div></div></div>
-      <nav class="tabs">${tabs.map(([k, l]) => `<button data-act="vista" data-v="${k}" class="${v === k ? 'on' : ''}">${l}</button>`).join('')}</nav>
+      <div class="top-der">
+        <nav class="tabs">${tabs.map(([k, l]) => `<button data-act="vista" data-v="${k}" class="${v === k ? 'on' : ''}">${l}</button>`).join('')}</nav>
+        ${puedeCompleta() ? `<button class="btn ghost pantalla" data-act="pantalla" aria-label="${enCompleta() ? 'Salir de pantalla completa' : 'Pantalla completa'}">${enCompleta() ? ICO.salir : ICO.completa}</button>` : ''}
+      </div>
     </header>
     ${v === 'juego' || v === 'validar' ? pillsHTML() : ''}
     <main>${({ juego: vJuego, validar: vValidar, cartones: vCartones, ajustes: vAjustes })[v]()}</main>`;
@@ -1263,6 +1282,7 @@ const acciones = {
   },
   'sp-cancion': el => { spPlay(SONGS[+el.dataset.i]); return false; },
   'sp-toggle': () => { spToggle(); return false; },
+  pantalla: () => { alternarCompleta(); return false; },
   'sp-login': () => { spLogin(); return false; },
   'sp-logout': () => { sp = { clientId: sp.clientId, ids: sp.ids }; spGuardar(); },
   'sp-resolver': () => { spResolverTodas(); return false; },
@@ -1362,6 +1382,8 @@ async function mantenerDespierto() {
   } catch {}
 }
 document.addEventListener('click', mantenerDespierto);
+document.addEventListener('fullscreenchange', render);
+document.addEventListener('webkitfullscreenchange', render);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { mantenerDespierto(); spSincronizar(); } });
 
 if (SONGS.length < POR_CARTON) {

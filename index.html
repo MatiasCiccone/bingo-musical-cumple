@@ -595,7 +595,7 @@ async function spApi(path, opts = {}) {
   const r = await fetch('https://api.spotify.com/v1' + path, { ...opts, headers: { Authorization: 'Bearer ' + sp.token, 'Content-Type': 'application/json' } });
   if (r.status === 202 || r.status === 204) return null;
   const j = await r.json().catch(() => null);
-  if (!r.ok) throw Object.assign(new Error(j?.error?.message || 'HTTP ' + r.status), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(j?.error?.message || 'HTTP ' + r.status), { status: r.status, reason: j?.error?.reason });
   return j;
 }
 
@@ -634,12 +634,12 @@ async function spAccion(fn, ok) {
     await fn();
     spEstado(ok);
   } catch (e) {
-    if (e.status === 403) {
+    if (e.status === 403 && (e.reason === 'PREMIUM_REQUIRED' || /premium/i.test(e.message))) {
       sp.sinPremium = true;
       spGuardar();
       spEstado('⚠ Tu cuenta no es Premium: el botón abre la canción directo en la app de Spotify.');
       render();
-    } else spEstado('⚠ ' + e.message);
+    } else spEstado('⚠ ' + (e.status ? `Spotify respondió ${e.status}: ` : '') + e.message);
   }
 }
 

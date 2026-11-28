@@ -567,6 +567,7 @@ async function spPedirToken(params) {
   if (!r.ok) throw new Error(j.error_description || j.error || 'error de Spotify');
   sp.token = j.access_token;
   if (j.refresh_token) sp.refresh = j.refresh_token;
+  if (j.scope !== undefined) sp.scope = j.scope;
   sp.expira = Date.now() + (j.expires_in - 60) * 1000;
   spGuardar();
 }
@@ -595,7 +596,7 @@ async function spApi(path, opts = {}) {
   const r = await fetch('https://api.spotify.com/v1' + path, { ...opts, headers: { Authorization: 'Bearer ' + sp.token, 'Content-Type': 'application/json' } });
   if (r.status === 202 || r.status === 204) return null;
   const j = await r.json().catch(() => null);
-  if (!r.ok) throw Object.assign(new Error(j?.error?.message || 'HTTP ' + r.status), { status: r.status, reason: j?.error?.reason });
+  if (!r.ok) throw Object.assign(new Error(j?.error?.message || 'HTTP ' + r.status), { status: r.status, reason: j?.error?.reason, path: path.split('?')[0] });
   return j;
 }
 
@@ -639,8 +640,15 @@ async function spAccion(fn, ok) {
       spGuardar();
       spEstado('⚠ Tu cuenta no es Premium: el botón abre la canción directo en la app de Spotify.');
       render();
-    } else spEstado('⚠ ' + (e.status ? `Spotify respondió ${e.status}: ` : '') + e.message);
+    } else spEstado(spTextoError(e));
   }
+}
+
+function spTextoError(e) {
+  const donde = e.path ? ` (en ${e.path})` : '';
+  if (/scope/i.test(e.message))
+    return `⚠ Spotify dice que faltan permisos${donde}. En Ajustes tocá «Desconectar» y volvé a conectar, aceptando los permisos que pide.`;
+  return '⚠ ' + (e.status ? `Spotify respondió ${e.status}${donde}: ` : '') + e.message;
 }
 
 async function spElegirDispositivo() {
@@ -680,7 +688,7 @@ async function spResolverTodas() {
     }
     spEstado(`✓ Listo: ${n} canciones buscadas.`);
   } catch (e) {
-    spEstado('⚠ ' + e.message);
+    spEstado(spTextoError(e));
   }
   ui.spResolviendo = false;
   if (ui.vista === 'ajustes') render();
@@ -709,7 +717,8 @@ function spotifyPanelHTML() {
   const buscadas = filas.filter(x => x.r).length;
   const dudosas = filas.filter(x => x.r && spDudosa(x.s, x.r));
   const fila = ({ s, r }) => `<li class="${spDudosa(s, r) ? 'dudosa' : ''}">${esc(s.titulo)} — ${esc(s.artista)} <span class="dim">→ ${r ? r.nombre ? `${esc(r.nombre)} — ${esc(r.artistas)}` : 'id fijo' : 'sin buscar'}</span></li>`;
-  return `<p>✓ Conectado${sp.sinPremium ? ' (sin Premium: los botones abren la canción directo en Spotify)' : ''}.</p>
+  return `<p>✓ Conectado${sp.sinPremium ? ' (sin Premium: los botones abren la canción directo en Spotify)' : ''}.
+      <span class="dim">Permisos: ${esc(sp.scope || 'sin datos (reconectá para verlos)')}</span></p>
     ${sp.sinPremium ? '' : `<div class="form-row"><label><input id="sp-autoplay" type="checkbox" ${sp.autoplay !== false ? 'checked' : ''}> Que suene sola al sacar cada canción</label></div>
     <p class="dim">Antes de empezar, abrí Spotify en el iPad y poné play a cualquier tema, así la app lo encuentra.</p>`}
     <div class="reg">
@@ -1237,7 +1246,9 @@ document.addEventListener('submit', e => {
     ui.desde = 1; ui.hasta = total();
     render();
   } else if (kind === 'spotify') {
-    sp.clientId = f.clientId.value.trim();
+    const nuevo = f.clientId.value.trim();
+    // Los tokens pertenecen a la app anterior: con otro Client ID hay que volver a conectar.
+    if (nuevo !== sp.clientId) sp = { clientId: nuevo, ids: sp.ids, autoplay: sp.autoplay };
     spGuardar();
     render();
   }

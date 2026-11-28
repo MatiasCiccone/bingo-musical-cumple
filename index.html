@@ -20,7 +20,7 @@
    tiene que coincidir con el que muestra la app en "Ajustes".
    ===================================================================== */
 // Se sube en cada publicación: sirve para saber si el iPad tiene la última versión (se ve en Ajustes).
-const VERSION = 11;
+const VERSION = 12;
 
 const CONFIG = {
   titulo: 'Bingo Musical',
@@ -324,7 +324,9 @@ code { background: #fff; border: 1px solid var(--line); padding: 2px 6px; border
 details ol { columns: 2 260px; font-size: 14px; color: var(--dim); }
 
 /* ---------- ruleta de premios ---------- */
-#modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; overflow: hidden; background: rgba(59, 23, 48, .78); }
+#modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; overflow: hidden; background: rgba(59, 23, 48, .78);
+  touch-action: none; overscroll-behavior: contain; -webkit-user-select: none; user-select: none; }
+.r-wheel { cursor: grab; }
 #modal[hidden] { display: none; }
 .r-box { position: relative; z-index: 1; background: var(--panel); border: 3px solid var(--ink); border-radius: 24px; padding: 22px; width: min(560px, 100%); text-align: center; }
 .r-tit { font: 700 24px var(--f-display); margin-bottom: 14px; color: var(--fucsia); }
@@ -1132,7 +1134,9 @@ function abrirRuleta(p, tipo, i) {
   m.innerHTML = `<div class="r-box">${cab}
     <div class="r-wheel"><div class="r-ptr"></div>
       <svg viewBox="-106 -106 212 212"><circle r="103" fill="#3B1730"/><g id="r-g">${segmentosSVG(libres)}</g>
-        <circle r="27" fill="#F6B0CC" stroke="#3B1730" stroke-width="3"/><image href="assets/memoji.webp" x="-21" y="-25" width="42" height="48"/></svg>
+        <clipPath id="r-hub-clip"><circle r="25.5"/></clipPath>
+        <circle r="27" fill="#F6B0CC"/><image href="assets/memoji.webp" x="-22" y="-23" width="44" height="50" clip-path="url(#r-hub-clip)"/>
+        <circle r="27" fill="none" stroke="#3B1730" stroke-width="3"/></svg>
     </div>
     <div class="r-res">Premios de ${NOMBRE_TIPO[tipo]} que quedan: ${libres.join(', ')}</div>
     <div class="r-btns"><button class="btn big" data-r="girar">¡Girar!</button><button class="btn ghost" data-r="cerrar">Más tarde</button></div>
@@ -1157,16 +1161,17 @@ function moverRueda(R) {
   }
 }
 
-function girar() {
+// vueltas: un deslizamiento rápido sobre la rueda la hace girar más (el premio sigue siendo al azar).
+function girar(vueltas = 5 + Math.floor(azar() * 3)) {
   const r = ruleta;
-  if (!r || r.girando) return;
+  if (!r || r.girando || r.terminada || !$('#r-g')) return;
   r.girando = true;
   audio();
   $('#modal .r-btns').innerHTML = '';
   $('#modal .r-res').textContent = '¡Girando!';
   const N = r.libres.length, k = Math.floor(azar() * N);
   const x = azar(), modo = x < 0.5 ? 'normal' : x < 0.75 ? 'adelante' : 'atras';
-  const fases = planGiro(r.R, N, k, modo, 5 + Math.floor(azar() * 3));
+  const fases = planGiro(r.R, N, k, modo, vueltas);
   let i = 0, t0 = null, desde = r.R;
   const frame = ts => {
     const f = fases[i];
@@ -1189,6 +1194,7 @@ function terminarGiro() {
   res.classList.add('show');
   $('#modal .r-btns').innerHTML = '<button class="btn big" data-r="cerrar">¡Listo!</button>';
   r.girando = false;
+  r.terminada = true;
   sFanfarria(); confeti();
 }
 
@@ -1221,6 +1227,21 @@ document.addEventListener('click', e => {
   if (b.dataset.r === 'girar') girar();
   else if (b.dataset.r === 'cerrar') cerrarRuleta();
 });
+
+// En el iPad un toque que se mueve un poco deja de contar como "click". Por eso el botón ¡Girar!
+// también responde al levantar el dedo, y la rueda gira con un toque o deslizándola.
+let gesto = null;
+document.addEventListener('pointerdown', e => {
+  if (ruleta && e.target.closest('.r-wheel, [data-r="girar"]')) gesto = { x: e.clientX, y: e.clientY, t: performance.now() };
+});
+document.addEventListener('pointerup', e => {
+  if (!gesto) return;
+  const dist = Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y), ms = Math.max(1, performance.now() - gesto.t);
+  gesto = null;
+  if (!e.target.closest('#modal')) return;
+  girar(clamp(5 + Math.round(dist / ms * 2), 5, 9));
+});
+document.addEventListener('pointercancel', () => { gesto = null; });
 
 /* ---------- acciones ---------- */
 function abrirValidacion(n) {

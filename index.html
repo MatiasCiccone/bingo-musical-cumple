@@ -19,6 +19,9 @@
    cambian: volvé a imprimirlos. El código que sale impreso en cada cartón
    tiene que coincidir con el que muestra la app en "Ajustes".
    ===================================================================== */
+// Se sube en cada publicación: sirve para saber si el iPad tiene la última versión (se ve en Ajustes).
+const VERSION = 10;
+
 const CONFIG = {
   titulo: 'Bingo Musical',
   festejado: 'Cumple de Aneley',
@@ -978,7 +981,8 @@ function vAjustes() {
         <button class="btn danger" data-act="reset-partida">Reiniciar partida ${estado.actual + 1}</button>
         <button class="btn danger" data-act="reset-todo">Reiniciar las ${CONFIG.partidas} partidas</button>
       </div>
-    </div>`;
+    </div>
+    <p class="dim" style="text-align:center">Versión ${VERSION} · código ${codigo()}</p>`;
 }
 
 /* ---------- sonido (Web Audio, sin archivos) ---------- */

@@ -6,7 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Bingo Musical</title>
+<title>Bingo Musical · Aneley</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/memoji.webp">
+<link rel="apple-touch-icon" href="assets/memoji.png">
 <script>
 /* =====================================================================
    CONFIGURACIÓN — todo lo que define los cartones vive acá.
@@ -25,7 +30,7 @@ const CONFIG = {
   partidas: 3,
   ganadoresLinea: 2,
   ganadoresBingo: 1,
-  cartonesPorPartida: 30,
+  cartonesPorPartida: 12,
   cartonesNuevosPorPartida: true,
   segundosPorCancion: 45,
   // Premios numerados que se sortean con la ruleta (entre las 3 partidas, sin repetir)
@@ -35,56 +40,109 @@ const CONFIG = {
   canciones: [
     // Rock y pop argentino
     ['Soda Stereo', 'De Música Ligera'],
+    ['Soda Stereo', 'Zoom'],
+    ['Soda Stereo', 'Ella Usó Mi Cabeza Como un Revólver'],
+    ['Gustavo Cerati', 'Crimen'],
+    ['Gustavo Cerati', 'Puente'],
+    ['Gustavo Cerati', 'Adiós'],
     ['Los Fabulosos Cadillacs', 'Matador'],
     ['Los Fabulosos Cadillacs', 'Vasos Vacíos'],
+    ['Los Fabulosos Cadillacs', 'Mal Bicho'],
+    ['Los Fabulosos Cadillacs', 'Siguiendo la Luna'],
     ['Enanitos Verdes', 'Lamento Boliviano'],
     ['Fito Páez', 'Mariposa Tecknicolor'],
     ['Fito Páez', 'El Amor Después del Amor'],
+    ['Fito Páez', 'Un Vestido y un Amor'],
     ['Andrés Calamaro', 'Flaca'],
+    ['Andrés Calamaro', 'Estadio Azteca'],
+    ['Andrés Calamaro', 'Crímenes Perfectos'],
     ['Los Rodríguez', 'Sin Documentos'],
+    ['Los Rodríguez', 'Mi Enfermedad'],
     ['Los Auténticos Decadentes', 'La Guitarra'],
     ['Los Auténticos Decadentes', 'Loco (Tu Forma de Ser)'],
+    ['Los Auténticos Decadentes', 'Los Piratas'],
     ['Bersuit Vergarabat', 'Señor Cobranza'],
     ['Bersuit Vergarabat', 'La Argentinidad al Palo'],
+    ['Bersuit Vergarabat', 'La Bolsa'],
+    ['Bersuit Vergarabat', 'Mi Caramelo'],
     ['Divididos', 'Spaghetti del Rock'],
+    ['Divididos', 'Par Mil'],
     ['Los Piojos', 'El Farolito'],
     ['Los Piojos', 'Tan Solo'],
+    ['Los Piojos', "Verano del '92"],
     ['La Renga', 'El Final Es en Donde Partí'],
+    ['La Renga', 'Hablando de la Libertad'],
     ['Kapanga', 'El Mono Relojero'],
     ['Vilma Palma e Vampiros', 'La Pachanga'],
+    ['Vilma Palma e Vampiros', 'Bye Bye'],
     ['Los Pericos', 'Párate y Mira'],
+    ['Los Pericos', 'Pupilas Lejanas'],
     ['Attaque 77', 'Arrancacorazones'],
-    ['Gustavo Cerati', 'Crimen'],
+    ['Attaque 77', 'Hacelo por Mí'],
     ['Babasónicos', 'Irresponsables'],
+    ['Babasónicos', 'El Loco'],
     ['Miranda!', 'Don'],
     ['Miranda!', 'Yo Te Diré'],
+    ['Miranda!', 'Tu Misterioso Alguien'],
     ['Turf', 'Loco Un Poco'],
+    ['Turf', 'Pasos al Costado'],
+    ['Los Tipitos', 'Brujas'],
+    ['Intoxicados', 'Nunca Quise'],
+    ['Airbag', 'Por Mil Noches'],
+    ['No Te Va Gustar', 'A Las Nueve'],
     ['Diego Torres', 'Color Esperanza'],
+    ['Diego Torres', 'Sueños'],
     ['Tan Biónica', 'Ciudad Mágica'],
     ['Abel Pintos', 'Sin Principio Ni Final'],
+    ['Abel Pintos', 'La Llave'],
     ['Natalia Oreiro', 'Cambio Dolor'],
+    ['Natalia Oreiro', 'Tu Veneno'],
+    ['Bandana', 'Guapas'],
     // Cumbia y cuarteto
     ['Gilda', 'No Me Arrepiento de Este Amor'],
+    ['Gilda', 'Fuiste'],
     ['Rodrigo', 'La Mano de Dios'],
+    ['Rodrigo', 'Soy Cordobés'],
     ['Ráfaga', 'Mentirosa'],
+    ['Ráfaga', 'Una Cerveza'],
     ['Damas Gratis', 'Se Te Ve la Tanga'],
+    ['Los Palmeras', 'Bombón Asesino'],
+    ['Pibes Chorros', 'Duraznito'],
+    ['Los Wachiturros', 'Tirate un Paso'],
+    ['Karina', 'Corazón Mentiroso'],
+    ['Márama', 'Todo Comenzó Bailando'],
+    ['Rombai', 'Yo También'],
     // Urbano argentino
     ['Lali', 'Disciplina'],
+    ['Lali', 'A Bailar'],
     ['Tini & María Becerra', 'Miénteme'],
+    ['Tini & L-Gante', 'Bar'],
     ['Trueno & Nicki Nicole', 'Mamichula'],
+    ['Trueno', 'Dance Crip'],
+    ['Nicki Nicole', 'Wapo Traketero'],
     ['Emilia', 'La_Original.mp3'],
+    ['Emilia & Duki', 'Como Si No Importara'],
     ['Bizarrap & L-Gante', 'BZRP Music Sessions #38'],
+    ['Bizarrap & Quevedo', 'BZRP Music Sessions #52'],
     ['Bizarrap & Shakira', 'BZRP Music Sessions #53'],
     ['Wos', 'Canguro'],
+    ['Wos', 'Arrancármelo'],
     ['Duki', 'Goteo'],
+    ['Duki', "She Don't Give a FO"],
+    ['Khea', 'Loca'],
+    ['Paulo Londra', 'Adán y Eva'],
+    ['Paulo Londra', 'Nena Maldición'],
     ['María Becerra', 'Corazón Vacío'],
+    ['María Becerra', 'Ramen para Dos'],
     // Otros artistas de habla hispana
     ['Shakira', 'Estoy Aquí'],
+    ['Shakira', 'Ojos Así'],
     ['Shakira & Alejandro Sanz', 'La Tortura'],
     ['Ricky Martin', 'La Copa de la Vida'],
     ['Ricky Martin', 'María'],
     ['Maná', 'Oye Mi Amor'],
     ['Juanes', 'La Camisa Negra'],
+    ['Juanes', 'A Dios le Pido'],
     ['Alejandro Sanz', 'Corazón Partío'],
     ['Jarabe de Palo', 'La Flaca'],
     ['Café Tacvba', 'Eres'],
@@ -92,34 +150,35 @@ const CONFIG = {
     ['Las Ketchup', 'Aserejé'],
     ['Los del Río', 'Macarena'],
     ['Chayanne', 'Torero'],
-    ['Daddy Yankee', 'Gasolina'],
-    ['Luis Fonsi & Daddy Yankee', 'Despacito'],
-    ['Carlos Vives & Shakira', 'La Bicicleta'],
-    ['Bad Bunny', 'Tití Me Preguntó'],
+    ['Enrique Iglesias', 'Experiencia Religiosa'],
     ['Enrique Iglesias', 'Bailando'],
+    ['Elvis Crespo', 'Suavemente'],
+    ['Daddy Yankee', 'Gasolina'],
+    ['Don Omar', 'Danza Kuduro'],
+    ['Luis Fonsi & Daddy Yankee', 'Despacito'],
+    ['J Balvin & Willy William', 'Mi Gente'],
+    ['Carlos Vives & Shakira', 'La Bicicleta'],
+    ['Marc Anthony', 'Vivir Mi Vida'],
+    ['Karol G & Nicki Minaj', 'Tusa'],
+    ['Bad Bunny', 'Tití Me Preguntó'],
+    ['Rosalía', 'Despechá'],
   ],
 };
 </script>
 <style>
 :root {
-  --bg: #160f2e;
-  --panel: #231a45;
-  --panel2: #2e2358;
-  --line: #3d3170;
-  --ink: #f4f0ff;
-  --dim: #a89fcb;
-  --accent: #ff4fa3;
-  --accent2: #ffcf3f;
-  --ok: #3ddc97;
-  --warn: #ffb03f;
-  --bad: #ff6b6b;
-  --spotify: #1ed760;
-  /* colores del cartón impreso */
-  --p-ink: #1d1533;
-  --p-accent: #7b2ff7;
-  --p-accent2: #ff4fa3;
-  --p-cell: #f6f1ff;
-  color-scheme: dark;
+  --manteca: #F5E8B4;
+  --rosa: #F6B0CC;
+  --naranja: #F98935;
+  --fucsia: #E22589;
+  --bg: var(--manteca);
+  --panel: #FFFAEB;
+  --line: #EAD79C;
+  --ink: #3B1730;
+  --dim: #87606F;
+  --bad: #C2213B;
+  --f-display: 'Fredoka', ui-rounded, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
@@ -130,130 +189,131 @@ body {
 }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 button:disabled { opacity: .4; cursor: default; }
-input { font: inherit; }
+input { font: inherit; color: var(--ink); }
 .dim { color: var(--dim); }
 
 /* ---------- cabecera ---------- */
 .top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 0; }
 .brand { display: flex; gap: 12px; align-items: center; }
-.logo { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 26px;
-  background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
-.brand h1 { margin: 0; font-size: 22px; }
-.brand .sub { color: var(--dim); font-size: 14px; }
-.tabs { display: flex; gap: 6px; background: var(--panel); padding: 5px; border-radius: 14px; flex-wrap: wrap; }
-.tabs button { border: 0; background: none; padding: 10px 16px; border-radius: 10px; color: var(--dim); }
-.tabs button.on { background: var(--panel2); color: var(--ink); font-weight: 600; }
+.avatar { width: 60px; height: 60px; border-radius: 50%; background: var(--rosa); border: 3px solid var(--fucsia); object-fit: cover; object-position: 50% 20%; }
+.brand h1 { margin: 0; font: 700 28px/1 var(--f-display); color: var(--fucsia); }
+.brand .sub { color: var(--naranja); font: 600 16px var(--f-display); margin-top: 2px; }
+.tabs { display: flex; gap: 4px; background: var(--panel); border: 2px solid var(--line); padding: 4px; border-radius: 14px; flex-wrap: wrap; }
+.tabs button { border: 0; background: none; padding: 10px 16px; border-radius: 10px; color: var(--dim); font-weight: 600; }
+.tabs button.on { background: var(--ink); color: var(--manteca); }
 
 .pills { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-.pill { flex: 1 1 160px; border: 1px solid var(--line); background: var(--panel); padding: 10px 14px; border-radius: 14px; text-align: left; font-weight: 600; }
-.pill small { display: block; font-weight: 400; color: var(--dim); font-size: 13px; }
-.pill.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-.pill.fin small { color: var(--ok); }
+.pill { flex: 1 1 160px; border: 2px solid var(--line); background: var(--panel); padding: 10px 14px; border-radius: 14px; text-align: left; font: 600 17px var(--f-display); }
+.pill small { display: block; font: 400 13px -apple-system, "Segoe UI", sans-serif; color: var(--dim); }
+.pill.on { border-color: var(--fucsia); background: #fff; }
+.pill.fin small { color: var(--fucsia); font-weight: 600; }
 
 /* ---------- paneles y botones ---------- */
-.panel { background: var(--panel); border-radius: 18px; padding: 16px 18px; margin-bottom: 14px; }
-.panel h3 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
-.btn { border: 0; border-radius: 14px; padding: 12px 18px; background: var(--panel2); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
-.btn.big { font-size: 22px; padding: 18px 28px; background: linear-gradient(135deg, var(--accent), #ff7a59); color: #fff; flex: 1 1 260px; }
-.btn.spot { background: var(--spotify); color: #062b14; font-size: 18px; padding: 18px 22px; }
-.btn.ghost { background: none; border: 1px solid var(--line); color: var(--dim); }
-.btn.danger { background: none; border: 1px solid var(--bad); color: var(--bad); }
-.btn.okb { background: var(--ok); color: #05301e; }
+.panel { background: var(--panel); border: 2px solid var(--line); border-radius: 18px; padding: 16px 18px; margin-bottom: 14px; }
+.panel h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); }
+.btn { border: 2px solid transparent; border-radius: 14px; padding: 12px 18px; background: var(--manteca); color: var(--ink); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
+.btn:active:not(:disabled) { transform: translateY(2px); }
+.btn.big { font: 600 24px var(--f-display); padding: 16px 28px; background: var(--fucsia); color: #fff; flex: 1 1 260px; }
+.btn.spot { background: var(--ink); color: var(--manteca); font-size: 18px; padding: 18px 22px; }
+.btn.ghost { background: none; border-color: var(--line); color: var(--dim); }
+.btn.danger { background: none; border-color: var(--bad); color: var(--bad); }
+.btn.okb { background: var(--naranja); color: #fff; }
 
 /* ---------- juego ---------- */
 .juego { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 @media (max-width: 820px) { .juego, .validar { grid-template-columns: 1fr !important; } }
-.now { background: radial-gradient(circle at 15% 0%, #4b2a8f 0%, var(--panel) 60%); padding: 24px; }
-.now .turno { color: var(--accent2); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 14px; }
+.now { position: relative; overflow: hidden; padding: 24px; }
+.now .flor { position: absolute; right: -18px; top: -18px; width: 110px; opacity: .9; }
+.now .flor + .flor { right: 70px; top: -26px; width: 64px; }
+.now .turno { color: var(--naranja); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; font-size: 14px; }
 .now .turno span { color: var(--dim); font-weight: 400; }
-.now .titulo { font-size: clamp(28px, 4.5vw, 48px); font-weight: 800; line-height: 1.1; margin: 8px 0 4px; }
+.now .titulo { font: 700 clamp(30px, 4.6vw, 50px)/1.05 var(--f-display); margin: 8px 0 4px; padding-right: 90px; }
 .now .titulo.dim { color: var(--dim); }
 .now .artista { font-size: 20px; color: var(--dim); }
 .acciones { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
 
-.banner { border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.banner.idle { background: var(--panel); color: var(--dim); }
-.banner.alert { background: var(--accent2); color: #2b1d00; animation: pulso 1.2s ease-in-out 3; }
-.banner.pend { background: #3a2c12; color: var(--warn); }
-.banner.win { background: var(--ok); color: #05301e; font-size: 18px; }
+.banner { border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; }
+.banner.idle { background: var(--panel); border: 2px solid var(--line); color: var(--dim); font-weight: 400; }
+.banner.alert { background: var(--naranja); color: #fff; animation: pulso 1.2s ease-in-out 3; }
+.banner.pend { background: var(--rosa); color: var(--ink); }
+.banner.win { background: var(--fucsia); color: #fff; font-size: 18px; }
+.banner.win .btn { background: var(--manteca); }
 .banner b { margin-right: 6px; }
-.chip { border: 0; border-radius: 999px; padding: 8px 14px; background: rgba(0,0,0,.18); font-weight: 700; color: inherit; }
+.chip { border: 0; border-radius: 999px; padding: 8px 14px; background: #fff; color: var(--ink); font-weight: 700; }
 .nota { color: var(--dim); font-size: 14px; margin: 0 0 10px 4px; }
 @keyframes pulso { 50% { transform: scale(1.02); } }
 
-.premio { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.premio { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 0; border-top: 2px solid var(--line); }
 .premio:first-of-type { border-top: 0; }
-.premio > span { width: 72px; color: var(--dim); }
+.premio > span { width: 64px; color: var(--dim); }
 .premio em { color: var(--dim); font-style: normal; }
-.premio.ok b { color: var(--ok); font-size: 18px; }
+.premio.ok b { color: var(--fucsia); font-size: 18px; }
 .premio small { color: var(--dim); }
 .premio .x { margin-left: auto; border: 0; background: none; color: var(--dim); padding: 4px 8px; }
+.tag { background: var(--naranja); color: #fff; border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 14px; }
+.chip-r { border: 0; border-radius: 999px; padding: 6px 12px; background: var(--fucsia); color: #fff; font-weight: 700; font-size: 14px; }
+.libres { color: var(--dim); font-size: 13px; border-top: 2px solid var(--line); padding-top: 10px; margin-top: 4px; }
 
 .rapido { display: flex; gap: 8px; }
-.rapido input { flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--line); color: var(--ink); border-radius: 12px; padding: 12px; font-size: 20px; }
+.rapido input { flex: 1; min-width: 0; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 12px; font-size: 20px; }
 
 .hist ol { list-style: none; padding: 0; margin: 0; max-height: 46vh; overflow: auto; }
-.hist li { display: grid; grid-template-columns: 38px minmax(0,1fr) auto; column-gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.hist li { display: grid; grid-template-columns: 38px minmax(0,1fr) auto; column-gap: 10px; padding: 8px 0; border-top: 2px solid var(--line); align-items: center; }
 .hist li:first-child { border-top: 0; }
-.hist .n { grid-row: span 2; color: var(--accent2); font-weight: 700; text-align: right; }
+.hist .n { grid-row: span 2; color: var(--naranja); font: 700 18px var(--f-display); text-align: right; }
 .hist .t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hist .a { color: var(--dim); font-size: 14px; grid-column: 2; }
-.hist .mini { grid-row: 1 / span 2; grid-column: 3; color: var(--spotify); text-decoration: none; font-size: 20px; padding: 4px 8px; }
+.hist .mini { grid-row: 1 / span 2; grid-column: 3; color: var(--fucsia); text-decoration: none; font-size: 20px; padding: 4px 8px; }
 
 /* ---------- validar ---------- */
 .validar { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; align-items: start; }
-.display { font-size: 48px; font-weight: 800; text-align: center; background: var(--bg); border-radius: 14px; padding: 8px; margin-bottom: 12px; min-height: 76px; }
+.display { font: 700 48px var(--f-display); text-align: center; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 6px; margin-bottom: 12px; min-height: 76px; }
 .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.keypad button { border: 0; border-radius: 14px; background: var(--panel2); font-size: 26px; font-weight: 700; padding: 16px 0; }
-.keypad button.ok { background: var(--accent); color: #fff; }
-.veredicto { font-size: 20px; }
-.veredicto.si { background: var(--ok); color: #05301e; }
-.veredicto.no { background: #3a1f2a; color: var(--bad); }
-.veredicto.warn { background: #3a2c12; color: var(--warn); }
-.veredicto small { display: block; font-size: 15px; opacity: .85; margin-top: 4px; }
-.reg { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.keypad button { border: 2px solid var(--line); border-radius: 14px; background: #fff; font: 600 26px var(--f-display); padding: 14px 0; }
+.keypad button.ok { background: var(--fucsia); border-color: var(--fucsia); color: #fff; }
+.veredicto { font-size: 20px; font-weight: 700; }
+.veredicto.si { background: var(--fucsia); border-color: var(--fucsia); color: #fff; }
+.veredicto.no { background: #fff; border-color: var(--bad); color: var(--bad); }
+.veredicto.warn { background: var(--rosa); border-color: var(--rosa); color: var(--ink); }
+.veredicto small { display: block; font-size: 15px; font-weight: 400; opacity: .9; margin-top: 4px; }
+.reg { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
 .cv-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
-.cv-head b { font-size: 22px; }
+.cv-head b { font: 700 24px var(--f-display); color: var(--fucsia); }
 .cv { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 6px; }
-.cv .cell { position: relative; background: var(--bg); border-radius: 10px; padding: 12px 6px 8px; min-height: 72px; display: flex; flex-direction: column; justify-content: center; text-align: center; border: 2px solid transparent; overflow-wrap: anywhere; }
+.cv .cell { position: relative; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 12px 6px 8px; min-height: 72px; display: flex; flex-direction: column; justify-content: center; text-align: center; overflow-wrap: anywhere; }
 .cv .cell b { font-size: 13px; line-height: 1.15; }
 .cv .cell i { font-size: 11px; color: var(--dim); font-style: normal; margin-top: 3px; }
-.cv .cell.on { background: var(--accent); }
-.cv .cell.on i { color: rgba(255,255,255,.8); }
-.cv .cell.row-ok { border-color: var(--accent2); }
+.cv .cell.on { background: var(--fucsia); border-color: var(--fucsia); color: #fff; }
+.cv .cell.on i { color: rgba(255,255,255,.85); }
+.cv .cell.row-ok { border: 3px solid var(--naranja); }
 .cv .cell .k { position: absolute; top: 3px; right: 6px; font-size: 11px; font-weight: 700; opacity: .85; }
 
 /* ---------- ajustes ---------- */
 .form-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
-.form-row input[type=number] { width: 110px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 10px; }
-.form-row input[type=checkbox] { width: 22px; height: 22px; }
+.form-row input[type=number] { width: 110px; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 10px; }
+.form-row input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--fucsia); }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-.stat { background: var(--bg); border-radius: 12px; padding: 12px; }
-.stat b { display: block; font-size: 26px; color: var(--accent2); }
+.stat { background: var(--manteca); border-radius: 12px; padding: 12px; }
+.stat b { display: block; font: 700 28px var(--f-display); color: var(--fucsia); }
 .stat span { color: var(--dim); font-size: 14px; }
 details summary { cursor: pointer; color: var(--dim); }
 details ol { columns: 2 260px; font-size: 14px; color: var(--dim); }
 
 /* ---------- ruleta de premios ---------- */
-.premio { flex-wrap: wrap; }
-.tag { background: var(--accent2); color: #2b1d00; border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 14px; }
-.chip-r { border: 0; border-radius: 999px; padding: 6px 12px; background: var(--accent); color: #fff; font-weight: 700; font-size: 14px; }
-.libres { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
-#modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; overflow: hidden;
-  background: rgba(10, 6, 25, .85); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+#modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; overflow: hidden; background: rgba(59, 23, 48, .78); }
 #modal[hidden] { display: none; }
-.r-box { position: relative; z-index: 1; background: var(--panel); border-radius: 24px; padding: 22px; width: min(560px, 100%); text-align: center; }
-.r-tit { font-size: 22px; font-weight: 800; margin-bottom: 14px; }
+.r-box { position: relative; z-index: 1; background: var(--panel); border: 3px solid var(--ink); border-radius: 24px; padding: 22px; width: min(560px, 100%); text-align: center; }
+.r-tit { font: 700 24px var(--f-display); margin-bottom: 14px; color: var(--fucsia); }
 .r-unico { color: var(--dim); font-size: 18px; margin: 20px 0 8px; }
+.r-memoji { width: 140px; display: block; margin: 0 auto; }
 .r-wheel { position: relative; width: min(440px, 78vw, 56vh); aspect-ratio: 1; margin: 0 auto 14px; }
-.r-wheel svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 10px 30px rgba(0,0,0,.5)); }
-.r-ptr { position: absolute; top: -8px; left: 50%; z-index: 2; width: 0; height: 0; transform: translateX(-50%); transform-origin: 50% 0;
-  border-left: 18px solid transparent; border-right: 18px solid transparent; border-top: 36px solid #fff; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
-.r-num { fill: #fff; font-size: 30px; font-weight: 900; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: rgba(0,0,0,.35); stroke-width: 4px; }
-.r-hub { font-size: 16px; text-anchor: middle; dominant-baseline: central; }
-.r-wheel path.win { stroke: #fff; stroke-width: 6; }
+.r-wheel svg { width: 100%; height: 100%; display: block; }
+.r-ptr { position: absolute; top: -10px; left: 50%; z-index: 2; width: 0; height: 0; transform: translateX(-50%); transform-origin: 50% 0;
+  border-left: 18px solid transparent; border-right: 18px solid transparent; border-top: 38px solid var(--ink); }
+.r-num { font: 700 30px var(--f-display); text-anchor: middle; dominant-baseline: central; }
+.r-wheel path.win { stroke-width: 6; }
 .r-res { font-size: 17px; color: var(--dim); min-height: 30px; margin-bottom: 14px; }
-.r-res.show { font-size: 42px; font-weight: 900; color: var(--accent2); animation: pop .5s ease-out; }
+.r-res.show { font: 700 44px var(--f-display); color: var(--fucsia); animation: pop .5s ease-out; }
 .r-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .conf { position: fixed; top: -16px; width: 10px; height: 16px; border-radius: 2px; pointer-events: none; z-index: 2; animation: caer linear forwards; }
 @keyframes caer { to { transform: translate(var(--x), 108vh) rotate(var(--r)); } }
@@ -261,26 +321,33 @@ details ol { columns: 2 260px; font-size: 14px; color: var(--dim); }
 
 /* ---------- cartones (impresión) ---------- */
 .controles .fila-ctrl { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-.controles input { width: 90px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 10px; }
+.controles input { width: 90px; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 10px; }
 .hojas-wrap { overflow-x: auto; padding-bottom: 20px; }
-.hoja { width: 194mm; height: 280mm; margin: 0 auto 24px; background: #fff; padding: 0; display: flex; flex-direction: column; justify-content: space-between;
-  box-shadow: 0 0 0 8mm #fff, 0 10px 40px rgba(0,0,0,.5); color: var(--p-ink); }
-.corte { border-top: 0.3mm dashed #b9b0d0; }
-.cp { height: 136mm; border: 0.7mm solid var(--p-accent); border-radius: 5mm; padding: 3.5mm 4.5mm 2.5mm; display: flex; flex-direction: column; gap: 2.2mm;
+.hoja { width: 194mm; height: 280mm; margin: 0 auto 24px; background: #fff; display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: 0 0 0 8mm #fff; color: var(--ink); }
+.corte { border-top: 0.3mm dashed #c9b98a; }
+.cp { height: 136mm; border: 0.8mm solid var(--fucsia); border-radius: 5mm; display: flex; overflow: hidden; background: #fff;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
-.cp-head { display: flex; justify-content: space-between; align-items: center; }
-.cp-titulo { font-size: 17pt; font-weight: 900; color: var(--p-accent); line-height: 1; }
-.cp-sub { font-size: 10pt; color: var(--p-accent2); font-weight: 700; margin-top: 0.8mm; }
-.cp-num { text-align: right; }
-.cp-num span { display: block; font-size: 8pt; text-transform: uppercase; letter-spacing: .08em; color: #6d6488; }
-.cp-num b { font-size: 18pt; color: #fff; background: var(--p-accent2); border-radius: 2.5mm; padding: 0.3mm 2.5mm; }
+.cp-side { position: relative; width: 42mm; flex: none; background: var(--manteca); border-right: 0.5mm solid var(--fucsia);
+  display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4mm 2.5mm 0; }
+.cp-side .flor { position: absolute; }
+.cp-side .f1 { width: 11mm; top: 1.5mm; right: 1.5mm; }
+.cp-side .f2 { width: 7mm; top: 21mm; left: 2mm; }
+.cp-memoji { width: 21mm; height: 21mm; object-fit: contain; }
+.cp-titulo { font: 700 16pt/0.95 var(--f-display); color: var(--fucsia); margin-top: 1mm; }
+.cp-sub { font: 600 9pt var(--f-display); color: var(--naranja); margin-top: 1mm; }
+.cp-num { margin-top: 3mm; }
+.cp-num span { display: block; font-size: 7pt; text-transform: uppercase; letter-spacing: .1em; color: var(--dim); }
+.cp-num b { display: inline-block; font: 700 22pt/1 var(--f-display); color: #fff; background: var(--fucsia); border-radius: 2.5mm; padding: 1mm 3mm; margin-top: 0.8mm; }
+.cp-foto { width: 39mm; margin-top: auto; display: block; }
+.cp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 3mm 3mm 2mm; gap: 1.6mm; }
 .cp-grid { flex: 1; min-height: 0; display: grid; gap: 1.2mm; }
-.cp-cell { background: var(--p-cell); border: 0.3mm solid #d8cdf5; border-radius: 2mm; padding: 0.8mm 1.2mm; display: flex; flex-direction: column; justify-content: center; text-align: center; overflow: hidden; min-height: 0; }
-.cp-cell b { font-size: 9.5pt; line-height: 1.1; }
-.cp-cell.l b { font-size: 8.5pt; }
-.cp-cell.xl b { font-size: 7.5pt; }
-.cp-cell i { font-style: normal; font-size: 6.5pt; color: #6d6488; margin-top: 0.6mm; line-height: 1.05; }
-.cp-foot { display: flex; justify-content: space-between; font-size: 7pt; color: #6d6488; }
+.cp-cell { border: 0.4mm solid var(--rosa); border-radius: 2mm; padding: 0.8mm 1mm; display: flex; flex-direction: column; justify-content: center; text-align: center; overflow: hidden; min-height: 0; }
+.cp-cell b { font-size: 9pt; line-height: 1.1; }
+.cp-cell.l b { font-size: 8pt; }
+.cp-cell.xl b { font-size: 7pt; }
+.cp-cell i { font-style: normal; font-size: 6.3pt; color: var(--dim); margin-top: 0.6mm; line-height: 1.05; }
+.cp-foot { display: flex; justify-content: space-between; font-size: 6.8pt; color: var(--dim); }
 
 @page { size: A4 portrait; margin: 8mm; }
 @media print {
@@ -435,6 +502,9 @@ function spotifyHref(s) {
   if (s.spotify) return `https://open.spotify.com/track/${encodeURIComponent(s.spotify)}`;
   return `spotify:search:${encodeURIComponent(s.artista + ' ' + s.titulo)}`;
 }
+// Flor plana de 5 pétalos (como las de la torta de referencia)
+const flor = (petalo, centro, cls = '') => `<svg class="flor ${cls}" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="${petalo}">${
+  [0, 72, 144, 216, 288].map(a => `<ellipse rx="17" ry="27" cy="-23" transform="rotate(${a})"/>`).join('')}</g><circle r="12" fill="${centro}"/></svg>`;
 const spotifyBtn = (s, cls, label) => `<a class="${cls}" href="${esc(spotifyHref(s))}" target="_blank" rel="noopener">${label}</a>`;
 
 /* ---------- vistas ---------- */
@@ -443,7 +513,7 @@ function render() {
   const tabs = [['juego', 'Juego'], ['validar', 'Validar cartón'], ['cartones', 'Cartones'], ['ajustes', 'Ajustes']];
   $('#app').innerHTML = `
     <header class="top">
-      <div class="brand"><div class="logo">♪</div><div><h1>${esc(CONFIG.titulo)}</h1><div class="sub">${esc(CONFIG.festejado)}</div></div></div>
+      <div class="brand"><img class="avatar" src="assets/memoji.webp" alt=""><div><h1>${esc(CONFIG.titulo)}</h1><div class="sub">${esc(CONFIG.festejado)}</div></div></div>
       <nav class="tabs">${tabs.map(([k, l]) => `<button data-act="vista" data-v="${k}" class="${v === k ? 'on' : ''}">${l}</button>`).join('')}</nav>
     </header>
     ${v === 'juego' || v === 'validar' ? pillsHTML() : ''}
@@ -468,7 +538,7 @@ function vJuego() {
     : `<div class="turno">Partida ${p + 1}</div><div class="titulo dim">Lista para empezar</div><div class="artista">${SONGS.length} canciones en juego</div>`;
   return `<div class="juego">
     <div>
-      <div class="panel now">${now}
+      <div class="panel now">${flor('var(--fucsia)', 'var(--naranja)')}${flor('var(--naranja)', 'var(--fucsia)')}${now}
         <div class="acciones">
           <button class="btn big" data-act="sortear" ${r.terminada || !quedan ? 'disabled' : ''}>🎲 Sacar canción</button>
           ${ult ? spotifyBtn(ult, 'btn spot', '▶ Abrir en Spotify') : ''}
@@ -514,7 +584,7 @@ function bannerHTML(r, p) {
 function premiosHTML(p) {
   const g = estado.partidas[p];
   const libres = { lineas: premiosLibres('lineas'), bingos: premiosLibres('bingos') };
-  const premio = (w, tipo, i) => w.premio ? `<span class="tag">🎁 ${w.premio}</span>`
+  const premio = (w, tipo, i) => w.premio ? `<span class="tag">Premio ${w.premio}</span>`
     : libres[tipo].length ? `<button class="chip-r" data-act="ruleta" data-tipo="${tipo}" data-i="${i}">🎡 Ruleta</button>` : '';
   const row = (label, w, tipo, i) => `<div class="premio ${w ? 'ok' : ''}"><span>${label}</span>${w
     ? `<b>Cartón ${pad(w.carton)}</b>${premio(w, tipo, i)}<small>canción ${w.turno}</small><button class="x" data-act="quitar" data-tipo="${tipo}" data-i="${i}" aria-label="Quitar ganador">✕</button>`
@@ -590,12 +660,18 @@ function cartonImpresoHTML(n) {
     return `<div class="cp-cell ${len > 26 ? 'xl' : len > 16 ? 'l' : ''}"><b>${esc(so.titulo)}</b><i>${esc(so.artista)}</i></div>`;
   }).join('');
   return `<article class="cp">
-    <div class="cp-head">
-      <div><div class="cp-titulo">${esc(CONFIG.titulo)}</div><div class="cp-sub">${esc(CONFIG.festejado)}</div></div>
-      <div class="cp-num">${pd !== null ? `<span>Partida ${pd + 1}</span>` : '<span>Cartón</span>'}<b>Nº ${pad(n)}</b></div>
+    <aside class="cp-side">
+      ${flor('var(--fucsia)', 'var(--naranja)', 'f1')}${flor('var(--naranja)', 'var(--fucsia)', 'f2')}
+      <img class="cp-memoji" src="assets/memoji.webp" alt="">
+      <div class="cp-titulo">${esc(CONFIG.titulo).replace(' ', '<br>')}</div>
+      <div class="cp-sub">${esc(CONFIG.festejado)}</div>
+      <div class="cp-num"><span>${pd !== null ? `Partida ${pd + 1}` : 'Cartón'}</span><b>Nº ${pad(n)}</b></div>
+      <img class="cp-foto" src="assets/aneley.webp" alt="">
+    </aside>
+    <div class="cp-main">
+      <div class="cp-grid" style="grid-template-columns:repeat(${CONFIG.columnas},1fr);grid-template-rows:repeat(${CONFIG.filas},1fr)">${cells}</div>
+      <div class="cp-foot"><span>LÍNEA: ${CONFIG.columnas} en ${REGLA_LINEA} · BINGO: cartón completo</span><span>código ${HUELLA}</span></div>
     </div>
-    <div class="cp-grid" style="grid-template-columns:repeat(${CONFIG.columnas},1fr);grid-template-rows:repeat(${CONFIG.filas},1fr)">${cells}</div>
-    <div class="cp-foot"><span>LÍNEA: ${CONFIG.columnas} en ${REGLA_LINEA} · BINGO: cartón completo</span><span>código ${HUELLA}</span></div>
   </article>`;
 }
 
@@ -614,7 +690,7 @@ function vCartones() {
       <div class="fila-ctrl">
         <label>Desde <input id="imp-desde" type="number" inputmode="numeric" min="1" max="${total()}" value="${d}"></label>
         <label>Hasta <input id="imp-hasta" type="number" inputmode="numeric" min="1" max="${total()}" value="${h}"></label>
-        <button class="btn okb" data-act="imprimir">🖨 Imprimir ${nums.length} cartones (${hojas.length} hojas)</button>
+        <button class="btn okb" data-act="imprimir">🖨 Imprimir ${nums.length} cartones (${hojas.length} ${hojas.length === 1 ? 'hoja' : 'hojas'})</button>
       </div>
       <p class="dim">Al imprimir, elegí A4 y activá «gráficos de fondo» si aparece la opción. También podés guardar como PDF.</p>
     </div>
@@ -687,7 +763,8 @@ function sFanfarria() {
 
 /* ---------- ruleta de premios ---------- */
 const NOMBRE_TIPO = { lineas: 'línea', bingos: 'bingo' };
-const COLORES = ['#ff4fa3', '#7b2ff7', '#ffcf3f', '#3ddc97', '#38bdf8', '#ff7a59', '#a78bfa', '#f472b6', '#facc15'];
+// [relleno, color del número] de cada premio en la ruleta
+const COLORES = [['#E22589', '#fff'], ['#F98935', '#fff'], ['#F6B0CC', '#3B1730'], ['#F5E8B4', '#3B1730'], ['#9E1A63', '#fff'], ['#FBB477', '#3B1730']];
 const mod360 = x => ((x % 360) + 360) % 360;
 const easeOutQuart = u => 1 - Math.pow(1 - u, 4);
 const easeOutCubic = u => 1 - Math.pow(1 - u, 3);
@@ -724,8 +801,9 @@ function segmentosSVG(libres) {
   const pt = a => { const t = a * Math.PI / 180; return `${(r * Math.sin(t)).toFixed(2)} ${(-r * Math.cos(t)).toFixed(2)}`; };
   return libres.map((n, i) => {
     const a0 = i * seg, a1 = (i + 1) * seg, mid = a0 + seg / 2;
-    return `<path data-seg="${i}" d="M0 0 L${pt(a0)} A${r} ${r} 0 ${seg > 180 ? 1 : 0} 1 ${pt(a1)} Z" fill="${COLORES[(n - 1) % COLORES.length]}" stroke="#fff" stroke-width="1.5"/>
-      <text class="r-num" transform="rotate(${mid}) translate(0 -64)">${n}</text>`;
+    const [fondo, tinta] = COLORES[(n - 1) % COLORES.length];
+    return `<path data-seg="${i}" d="M0 0 L${pt(a0)} A${r} ${r} 0 ${seg > 180 ? 1 : 0} 1 ${pt(a1)} Z" fill="${fondo}" stroke="#3B1730" stroke-width="2"/>
+      <text class="r-num" fill="${tinta}" transform="rotate(${mid}) translate(0 -66)">${n}</text>`;
   }).join('');
 }
 
@@ -741,14 +819,15 @@ function abrirRuleta(p, tipo, i) {
   m.hidden = false;
   if (libres.length === 1) {
     asignarPremio(libres[0]);
-    m.innerHTML = `<div class="r-box">${cab}<div class="r-unico">Queda un solo premio de ${NOMBRE_TIPO[tipo]}</div>
+    m.innerHTML = `<div class="r-box">${cab}<img class="r-memoji" src="assets/memoji.webp" alt=""><div class="r-unico">Queda un solo premio de ${NOMBRE_TIPO[tipo]}</div>
       <div class="r-res show">🎁 Premio Nº ${libres[0]}</div><div class="r-btns"><button class="btn big" data-r="cerrar">¡Listo!</button></div></div>`;
     sFanfarria(); confeti();
     return;
   }
   m.innerHTML = `<div class="r-box">${cab}
     <div class="r-wheel"><div class="r-ptr"></div>
-      <svg viewBox="-106 -106 212 212"><g id="r-g">${segmentosSVG(libres)}</g><circle r="17" fill="#160f2e" stroke="#fff" stroke-width="3"/><text class="r-hub">🎁</text></svg>
+      <svg viewBox="-106 -106 212 212"><circle r="103" fill="#3B1730"/><g id="r-g">${segmentosSVG(libres)}</g>
+        <circle r="27" fill="#F6B0CC" stroke="#3B1730" stroke-width="3"/><image href="assets/memoji.webp" x="-21" y="-25" width="42" height="48"/></svg>
     </div>
     <div class="r-res">Premios de ${NOMBRE_TIPO[tipo]} que quedan: ${libres.join(', ')}</div>
     <div class="r-btns"><button class="btn big" data-r="girar">🎡 ¡Girar!</button><button class="btn ghost" data-r="cerrar">Más tarde</button></div>
@@ -821,7 +900,7 @@ function confeti() {
     const c = document.createElement('i');
     c.className = 'conf';
     c.style.left = Math.random() * 100 + '%';
-    c.style.background = COLORES[i % COLORES.length];
+    c.style.background = COLORES[i % COLORES.length][0];
     c.style.animationDelay = Math.random() * 0.5 + 's';
     c.style.animationDuration = 1.8 + Math.random() * 1.6 + 's';
     c.style.setProperty('--x', (Math.random() * 240 - 120) + 'px');

@@ -20,7 +20,7 @@
    tiene que coincidir con el que muestra la app en "Ajustes".
    ===================================================================== */
 // Se sube en cada publicación: sirve para saber si el iPad tiene la última versión (se ve en Ajustes).
-const VERSION = 10;
+const VERSION = 11;
 
 const CONFIG = {
   titulo: 'Bingo Musical',
@@ -239,7 +239,15 @@ input { font: inherit; color: var(--ink); }
 .now .titulo { font: 700 clamp(30px, 4.6vw, 50px)/1.05 var(--f-display); margin: 8px 0 4px; padding-right: 90px; }
 .now .titulo.dim { color: var(--dim); }
 .now .artista { font-size: 20px; color: var(--dim); }
-.acciones { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+.acciones { display: flex; gap: 10px; margin-top: 20px; }
+.acciones .btn.big { flex: 1 1 auto; min-width: 0; }
+.btn.cuadrado { width: 64px; flex: none; padding: 0; }
+.btn.cuadrado .ico { width: 24px; height: 24px; }
+.ico { width: 1em; height: 1em; flex: none; }
+.sp-error { color: var(--bad); font-size: 14px; margin: 10px 0 0; }
+.keypad .ico { width: 30px; height: 22px; vertical-align: middle; }
+.hist .mini .ico { width: 18px; height: 18px; }
+.premio .x .ico { width: 14px; height: 14px; }
 
 .banner { border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; }
 .banner.idle { background: var(--panel); border: 2px solid var(--line); color: var(--dim); font-weight: 400; }
@@ -306,8 +314,7 @@ input { font: inherit; color: var(--ink); }
 .stat b { display: block; font: 700 28px var(--f-display); color: var(--fucsia); }
 .stat span { color: var(--dim); font-size: 14px; }
 details summary { cursor: pointer; color: var(--dim); padding: 4px 0; }
-.sp-linea { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin-top: 12px; color: var(--dim); font-size: 14px; }
-.sp-linea a, .sp-estado a { color: var(--fucsia); font-weight: 600; }
+.sp-estado a { color: var(--fucsia); font-weight: 600; }
 .sp-estado { color: var(--dim); min-height: 1.3em; }
 .pasos li { margin: 6px 0; }
 code { background: #fff; border: 1px solid var(--line); padding: 2px 6px; border-radius: 6px; word-break: break-all; font-size: 14px; }
@@ -522,6 +529,15 @@ function simular(p, veces = 400) {
   return { l1: s1 / veces, l2: s2 / veces, bingo: sb / veces };
 }
 
+/* ---------- íconos ---------- */
+const ICO = {
+  play: '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4.5 2.3v11.4a.8.8 0 0 0 1.2.7l9.3-5.7a.8.8 0 0 0 0-1.4L5.7 1.6a.8.8 0 0 0-1.2.7z"/></svg>',
+  pausa: '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect fill="currentColor" x="3" y="2" width="3.8" height="12" rx="1"/><rect fill="currentColor" x="9.2" y="2" width="3.8" height="12" rx="1"/></svg>',
+  deshacer: '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5 1.8 5.7 5 8.9"/><path d="M2 5.7h7.6a4.2 4.2 0 0 1 0 8.4H7"/></svg>',
+  cerrar: '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"/></svg>',
+  borrar: '<svg class="ico" viewBox="0 0 24 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7.5 1.5H21a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H7.5L1.5 8z"/><path d="m11 5 6 6M17 5l-6 6"/></svg>',
+};
+
 /* ---------- Spotify ----------
    Sin conectar: el botón abre la canción en la app de Spotify (directo si ya conocemos su id; si no, la búsqueda).
    Conectado con Premium: la app le pide al Spotify del iPad que reproduzca la canción, sin salir de acá.
@@ -587,9 +603,9 @@ async function spCallback() {
     await spPedirToken({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: SP_REDIRECT, code_verifier: localStorage.getItem('bingo-sp-verifier') || '' });
     delete sp.sinPremium;
     spGuardar();
-    ui.spMsg = '✓ Spotify conectado';
+    ui.spMsg = 'Spotify conectado';
   } catch (e) {
-    ui.spMsg = '⚠ No se pudo conectar Spotify: ' + e.message;
+    ui.spMsg = 'No se pudo conectar Spotify: ' + e.message;
   }
   return true;
 }
@@ -644,25 +660,40 @@ function spEstado(msg) {
   if (el) el.textContent = msg;
 }
 
-async function spAccion(fn, ok) {
+// Ejecuta un pedido a Spotify. En el juego sólo queda un texto visible si algo falla.
+async function spAccion(fn, ok = '') {
   try {
     await fn();
+    ui.spError = '';
     spEstado(ok);
   } catch (e) {
     if (e.status === 403 && (e.reason === 'PREMIUM_REQUIRED' || /premium/i.test(e.message))) {
       sp.sinPremium = true;
       spGuardar();
-      spEstado('⚠ Tu cuenta no es Premium: el botón abre la canción directo en la app de Spotify.');
+      ui.spError = '';
+      spEstado('Tu cuenta no es Premium: el botón abre la canción directo en la app de Spotify.');
       render();
-    } else spEstado(spTextoError(e));
+      return;
+    }
+    ui.spError = spTextoError(e);
+    spEstado(ui.spError);
   }
+  spRefrescarControles();
+}
+
+const spBotonHTML = () => `<button id="sp-toggle" class="btn spot cuadrado" data-act="sp-toggle" aria-label="${ui.sonando ? 'Pausa' : 'Reproducir'}">${ui.sonando ? ICO.pausa : ICO.play}</button>`;
+function spRefrescarControles() {
+  const b = $('#sp-toggle');
+  if (b) b.outerHTML = spBotonHTML();
+  const e = $('#sp-error');
+  if (e) { e.textContent = ui.spError || ''; e.hidden = !ui.spError; }
 }
 
 function spTextoError(e) {
   const donde = e.path ? ` (en ${e.path})` : '';
   if (/scope/i.test(e.message))
-    return `⚠ Spotify dice que faltan permisos${donde}. En Ajustes tocá «Desconectar» y volvé a conectar, aceptando los permisos que pide.`;
-  return '⚠ ' + (e.status ? `Spotify respondió ${e.status}${donde}: ` : '') + e.message;
+    return `Spotify dice que faltan permisos${donde}. En Ajustes tocá «Desconectar» y volvé a conectar, aceptando los permisos que pide.`;
+  return (e.status ? `Spotify respondió ${e.status}${donde}: ` : '') + e.message;
 }
 
 async function spElegirDispositivo() {
@@ -674,22 +705,45 @@ async function spElegirDispositivo() {
   return d.id;
 }
 
-function spPlay(s) {
-  spEstado('Buscando en Spotify…');
-  return spAccion(async () => {
-    const t = await spBuscar(s);
-    if (!t) throw new Error(`No encontré «${s.titulo}» en Spotify`);
-    const body = JSON.stringify({ uris: ['spotify:track:' + t.id] });
-    try {
-      await spApi('/me/player/play' + (sp.device ? '?device_id=' + encodeURIComponent(sp.device) : ''), { method: 'PUT', body });
-    } catch (e) {
-      if (e.status !== 404) throw e;
-      await spApi('/me/player/play?device_id=' + encodeURIComponent(await spElegirDispositivo()), { method: 'PUT', body });
-    }
-  }, `▶ Sonando: ${s.titulo}`);
+const spDev = () => (sp.device ? '?device_id=' + encodeURIComponent(sp.device) : '');
+
+async function spReproducir(s) {
+  const t = await spBuscar(s);
+  if (!t) throw new Error(`No encontré «${s.titulo}» en Spotify`);
+  const body = JSON.stringify({ uris: ['spotify:track:' + t.id] });
+  try {
+    await spApi('/me/player/play' + spDev(), { method: 'PUT', body });
+  } catch (e) {
+    if (e.status !== 404) throw e;
+    await spApi('/me/player/play?device_id=' + encodeURIComponent(await spElegirDispositivo()), { method: 'PUT', body });
+  }
+  ui.sonando = true;
 }
 
-const spPausa = () => spApi('/me/player/pause' + (sp.device ? '?device_id=' + encodeURIComponent(sp.device) : ''), { method: 'PUT' });
+const spPlay = s => spAccion(() => spReproducir(s), `Sonando: ${s.titulo}`);
+
+// Botón play/pausa: pregunta a Spotify qué está pasando. Si suena, pausa; si está en pausa en la
+// canción actual, la retoma; si no, pone la canción actual desde el principio.
+function spToggle() {
+  const s = cancionActual();
+  if (!s) return;
+  return spAccion(async () => {
+    const st = await spApi('/me/player');
+    if (st?.is_playing) {
+      await spApi('/me/player/pause' + spDev(), { method: 'PUT' });
+      ui.sonando = false;
+    } else if (st?.item?.id && st.item.id === spId(s)) {
+      await spApi('/me/player/play' + spDev(), { method: 'PUT' });
+      ui.sonando = true;
+    } else await spReproducir(s);
+  });
+}
+
+// Al volver a la página (por ejemplo desde la app de Spotify), el botón muestra el estado real.
+async function spSincronizar() {
+  if (!spControl() || ui.vista !== 'juego') return;
+  try { ui.sonando = !!(await spApi('/me/player'))?.is_playing; spRefrescarControles(); } catch {}
+}
 
 async function spResolverTodas() {
   if (ui.spResolviendo) return;
@@ -702,7 +756,7 @@ async function spResolverTodas() {
       await spBuscar(s);
       spEstado(`Buscando canciones en Spotify… ${++n}/${SONGS.length}`);
     }
-    spEstado(`✓ Listo: ${n} canciones buscadas.`);
+    spEstado(`Listo: ${n} canciones buscadas.`);
   } catch (e) {
     spEstado(spTextoError(e));
   }
@@ -733,7 +787,7 @@ function spotifyPanelHTML() {
   const buscadas = filas.filter(x => x.r).length;
   const dudosas = filas.filter(x => x.r && spDudosa(x.s, x.r));
   const fila = ({ s, r }) => `<li class="${spDudosa(s, r) ? 'dudosa' : ''}">${esc(s.titulo)} — ${esc(s.artista)} <span class="dim">→ ${r ? r.nombre ? `${esc(r.nombre)} — ${esc(r.artistas)}` : 'id fijo' : 'sin buscar'}</span></li>`;
-  return `<p>✓ Conectado${sp.sinPremium ? ' (sin Premium: los botones abren la canción directo en Spotify)' : ''}.
+  return `<p><b>Conectado</b>${sp.sinPremium ? ' (sin Premium: los botones abren la canción directo en Spotify)' : ''}.
       <span class="dim">Permisos: ${esc(sp.scope || 'sin datos (reconectá para verlos)')}</span></p>
     ${sp.sinPremium ? '' : `<div class="form-row"><label><input id="sp-autoplay" type="checkbox" ${sp.autoplay !== false ? 'checked' : ''}> Que suene sola al sacar cada canción</label></div>
     <p class="dim">Antes de empezar, abrí Spotify en el iPad y poné play a cualquier tema, así la app lo encuentra.</p>`}
@@ -767,7 +821,7 @@ function render() {
 function pillsHTML() {
   return `<div class="pills">${estado.partidas.map((g, i) => {
     const fin = g.bingos.length >= CONFIG.ganadoresBingo, [a, b] = rango(i);
-    const st = fin ? 'terminada ✓' : g.sorteadas.length ? `${g.sorteadas.length} ${g.sorteadas.length === 1 ? 'canción' : 'canciones'}` : 'sin empezar';
+    const st = fin ? 'terminada' : g.sorteadas.length ? `${g.sorteadas.length} ${g.sorteadas.length === 1 ? 'canción' : 'canciones'}` : 'sin empezar';
     return `<button data-act="partida" data-p="${i}" class="pill ${i === estado.actual ? 'on' : ''} ${fin ? 'fin' : ''}">Partida ${i + 1}<small>${st}${ajustes.nuevos ? ` · cartones ${a}–${b}` : ''}</small></button>`;
   }).join('')}</div>`;
 }
@@ -784,17 +838,15 @@ function vJuego() {
     <div>
       <div class="panel now">${flor('var(--fucsia)', 'var(--naranja)')}${flor('var(--naranja)', 'var(--fucsia)')}${now}
         <div class="acciones">
-          <button class="btn big" data-act="sortear" ${r.terminada || !quedan ? 'disabled' : ''}>🎲 Sacar canción</button>
-          ${!ult ? '' : spControl()
-            ? `<button class="btn spot" data-act="sp-play">▶ Reproducir</button><button class="btn spot" data-act="sp-pausa" aria-label="Pausa"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect width="5" height="18" rx="1.5" fill="currentColor"/><rect x="11" width="5" height="18" rx="1.5" fill="currentColor"/></svg></button>`
-            : spotifyBtn(ult, 'btn spot', '▶ Abrir en Spotify')}
+          <button class="btn big" data-act="sortear" ${r.terminada || !quedan ? 'disabled' : ''}>Sacar canción</button>
+          ${!ult ? '' : spControl() ? spBotonHTML() : spotifyBtn(ult, 'btn spot', ICO.play + ' Spotify')}
         </div>
-        ${ult && spControl() ? `<div class="sp-linea"><span id="sp-estado">${esc(ui.spMsg || '')}</span><a href="${esc(spotifyHref(ult))}" target="_blank" rel="noopener">abrir en la app de Spotify</a></div>` : ''}
+        ${spControl() ? `<p id="sp-error" class="sp-error" ${ui.spError ? '' : 'hidden'}>${esc(ui.spError || '')}</p>` : ''}
       </div>
       ${bannerHTML(r, p)}
       <div class="panel hist"><h3>Ya sonaron (${g.sorteadas.length})</h3>
         ${g.sorteadas.length ? `<ol>${g.sorteadas.map((s, i) => [SONGS[s], i + 1]).reverse().map(([s, n]) =>
-          `<li><span class="n">${n}</span><span class="t">${esc(s.titulo)}</span><span class="a">${esc(s.artista)}</span>${spotifyBtn(s, 'mini', '▶')}</li>`).join('')}</ol>`
+          `<li><span class="n">${n}</span><span class="t">${esc(s.titulo)}</span><span class="a">${esc(s.artista)}</span>${spotifyBtn(s, 'mini', ICO.play)}</li>`).join('')}</ol>`
           : '<div class="dim">Todavía nada.</div>'}
       </div>
     </div>
@@ -803,7 +855,7 @@ function vJuego() {
       <div class="panel"><h3>Validar cartón</h3>
         <form class="rapido" data-form="rapido"><input name="n" type="number" inputmode="numeric" min="1" max="${total()}" placeholder="Nº de cartón"><button class="btn okb">Validar</button></form>
       </div>
-      <button class="btn ghost" style="width:100%" data-act="deshacer" ${g.sorteadas.length ? '' : 'disabled'}>↶ Deshacer última canción</button>
+      <button class="btn ghost" style="width:100%" data-act="deshacer" ${g.sorteadas.length ? '' : 'disabled'}>${ICO.deshacer} Deshacer última canción</button>
     </aside>
   </div>`;
 }
@@ -812,13 +864,13 @@ function bannerHTML(r, p) {
   const chips = arr => arr.map(n => `<button class="chip" data-act="ver" data-n="${n}">Cartón ${pad(n)}</button>`).join('');
   if (r.terminada) {
     const w = estado.partidas[p].bingos.map(x => pad(x.carton)).join(', ');
-    const sig = p < CONFIG.partidas - 1 ? `<button class="btn" data-act="partida" data-p="${p + 1}">Ir a la partida ${p + 2} →</button>` : '<span>¡Fin del bingo! 🎂</span>';
-    return `<div class="banner win"><b>🏆 ¡Partida ${p + 1} terminada!</b> Bingo: cartón ${w} ${sig}</div>`;
+    const sig = p < CONFIG.partidas - 1 ? `<button class="btn" data-act="partida" data-p="${p + 1}">Ir a la partida ${p + 2} →</button>` : '<span>¡Fin del bingo!</span>';
+    return `<div class="banner win"><b>¡Partida ${p + 1} terminada!</b> Bingo: cartón ${w} ${sig}</div>`;
   }
   if (!r.t) return `<div class="banner idle">Tocá <b>Sacar canción</b> para empezar.</div>`;
   let h = '';
-  if (r.nuevosBingos.length) h += `<div class="banner alert"><b>🎉 ¡Hay BINGO en esta canción!</b>${chips(r.nuevosBingos)}</div>`;
-  if (r.nuevasLineas.length) h += `<div class="banner alert"><b>🎉 ¡Hay LÍNEA en esta canción!</b>${chips(r.nuevasLineas)}</div>`;
+  if (r.nuevosBingos.length) h += `<div class="banner alert"><b>¡Hay BINGO en esta canción!</b>${chips(r.nuevosBingos)}</div>`;
+  if (r.nuevasLineas.length) h += `<div class="banner alert"><b>¡Hay LÍNEA en esta canción!</b>${chips(r.nuevasLineas)}</div>`;
   if (!h) h = `<div class="banner idle">Sin ganadores nuevos en esta canción.</div>`;
   if (r.pendBingos.length) h += `<div class="banner pend">Bingo de canciones anteriores, sin validar: ${chips(r.pendBingos)}</div>`;
   if (r.pendLineas.length) h += `<div class="banner pend">Línea de canciones anteriores, sin validar: ${chips(r.pendLineas)}</div>`;
@@ -832,9 +884,9 @@ function premiosHTML(p) {
   const g = estado.partidas[p];
   const libres = { lineas: premiosLibres('lineas'), bingos: premiosLibres('bingos') };
   const premio = (w, tipo, i) => w.premio ? `<span class="tag">Premio ${w.premio}</span>`
-    : libres[tipo].length ? `<button class="chip-r" data-act="ruleta" data-tipo="${tipo}" data-i="${i}">🎡 Ruleta</button>` : '';
+    : libres[tipo].length ? `<button class="chip-r" data-act="ruleta" data-tipo="${tipo}" data-i="${i}">Ruleta</button>` : '';
   const row = (label, w, tipo, i) => `<div class="premio ${w ? 'ok' : ''}"><span>${label}</span>${w
-    ? `<b>Cartón ${pad(w.carton)}</b>${premio(w, tipo, i)}<small>canción ${w.turno}</small><button class="x" data-act="quitar" data-tipo="${tipo}" data-i="${i}" aria-label="Quitar ganador">✕</button>`
+    ? `<b>Cartón ${pad(w.carton)}</b>${premio(w, tipo, i)}<small>canción ${w.turno}</small><button class="x" data-act="quitar" data-tipo="${tipo}" data-i="${i}" aria-label="Quitar ganador">${ICO.cerrar}</button>`
     : '<em>—</em>'}</div>`;
   let h = '';
   for (let i = 0; i < Math.max(CONFIG.ganadoresLinea, g.lineas.length); i++) h += row(`Línea ${i + 1}`, g.lineas[i], 'lineas', i);
@@ -849,7 +901,7 @@ function vValidar() {
     <div class="panel">
       <h3>Número de cartón</h3>
       <div class="display">${ui.valTexto ? esc(ui.valTexto) : '<span class="dim">—</span>'}</div>
-      <div class="keypad">${keys}<button data-act="tecla" data-k="borrar">⌫</button><button data-act="tecla" data-k="0">0</button><button class="ok" data-act="tecla" data-k="ok">OK</button></div>
+      <div class="keypad">${keys}<button data-act="tecla" data-k="borrar" aria-label="Borrar">${ICO.borrar}</button><button data-act="tecla" data-k="0">0</button><button class="ok" data-act="tecla" data-k="ok">OK</button></div>
     </div>
     <div>${ui.valCarton ? resultadoHTML(ui.valCarton, estado.actual) : '<div class="panel dim">Ingresá el número del cartón que cantó línea o bingo.</div>'}</div>
   </div>`;
@@ -869,12 +921,12 @@ function resultadoHTML(n, p) {
   const tarde = k => k < t ? `<small>Se completó en la canción ${k}; ahora vamos por la ${t}.</small>` : '<small>Se completó con la última canción.</small>';
 
   let h = '';
-  if (ajeno) h += `<div class="panel veredicto warn">⚠ Este cartón es de la partida ${pd + 1}, no de la partida ${p + 1}.</div>`;
-  if (tieneB) h += `<div class="panel veredicto si">✔ ¡BINGO! Cartón completo. ${tarde(x.bingo)}</div>`;
+  if (ajeno) h += `<div class="panel veredicto warn">Este cartón es de la partida ${pd + 1}, no de la partida ${p + 1}.</div>`;
+  if (tieneB) h += `<div class="panel veredicto si">¡BINGO! Cartón completo. ${tarde(x.bingo)}</div>`;
   else if (tieneL) {
-    h += `<div class="panel veredicto si">✔ LÍNEA completa (${completas.map(l => l.nombre).join(', ')}). ${tarde(x.linea)}</div>`;
+    h += `<div class="panel veredicto si">LÍNEA completa (${completas.map(l => l.nombre).join(', ')}). ${tarde(x.linea)}</div>`;
   } else {
-    h += `<div class="panel veredicto no">✘ Todavía no.<small>Le falta${faltaLinea > 1 ? 'n' : ''} ${faltaLinea} para línea y ${faltaBingo} para bingo.</small></div>`;
+    h += `<div class="panel veredicto no">Todavía no.<small>Le falta${faltaLinea > 1 ? 'n' : ''} ${faltaLinea} para línea y ${faltaBingo} para bingo.</small></div>`;
   }
 
   const btns = [], notas = [];
@@ -937,7 +989,7 @@ function vCartones() {
       <div class="fila-ctrl">
         <label>Desde <input id="imp-desde" type="number" inputmode="numeric" min="1" max="${total()}" value="${d}"></label>
         <label>Hasta <input id="imp-hasta" type="number" inputmode="numeric" min="1" max="${total()}" value="${h}"></label>
-        <button class="btn okb" data-act="imprimir">🖨 Imprimir ${nums.length} cartones (${hojas.length} ${hojas.length === 1 ? 'hoja' : 'hojas'})</button>
+        <button class="btn okb" data-act="imprimir">Imprimir ${nums.length} cartones (${hojas.length} ${hojas.length === 1 ? 'hoja' : 'hojas'})</button>
       </div>
       <p class="dim">Al imprimir, elegí A4 y activá «gráficos de fondo» si aparece la opción. También podés guardar como PDF.</p>
     </div>
@@ -1068,12 +1120,12 @@ function abrirRuleta(p, tipo, i) {
   audio();
   ruleta = { p, tipo, i, libres, R: 0, seg: 360 / libres.length, ultimo: 0, girando: false };
   const m = $('#modal');
-  const cab = `<div class="r-tit">🎉 Cartón ${pad(w.carton)} ganó ${tipo === 'lineas' ? 'una LÍNEA' : 'el BINGO'}</div>`;
+  const cab = `<div class="r-tit">Cartón ${pad(w.carton)} ganó ${tipo === 'lineas' ? 'una LÍNEA' : 'el BINGO'}</div>`;
   m.hidden = false;
   if (libres.length === 1) {
     asignarPremio(libres[0]);
     m.innerHTML = `<div class="r-box">${cab}<img class="r-memoji" src="assets/memoji.webp" alt=""><div class="r-unico">Queda un solo premio de ${NOMBRE_TIPO[tipo]}</div>
-      <div class="r-res show">🎁 Premio Nº ${libres[0]}</div><div class="r-btns"><button class="btn big" data-r="cerrar">¡Listo!</button></div></div>`;
+      <div class="r-res show">Premio Nº ${libres[0]}</div><div class="r-btns"><button class="btn big" data-r="cerrar">¡Listo!</button></div></div>`;
     sFanfarria(); confeti();
     return;
   }
@@ -1083,7 +1135,7 @@ function abrirRuleta(p, tipo, i) {
         <circle r="27" fill="#F6B0CC" stroke="#3B1730" stroke-width="3"/><image href="assets/memoji.webp" x="-21" y="-25" width="42" height="48"/></svg>
     </div>
     <div class="r-res">Premios de ${NOMBRE_TIPO[tipo]} que quedan: ${libres.join(', ')}</div>
-    <div class="r-btns"><button class="btn big" data-r="girar">🎡 ¡Girar!</button><button class="btn ghost" data-r="cerrar">Más tarde</button></div>
+    <div class="r-btns"><button class="btn big" data-r="girar">¡Girar!</button><button class="btn ghost" data-r="cerrar">Más tarde</button></div>
   </div>`;
 }
 
@@ -1133,7 +1185,7 @@ function terminarGiro() {
   if (seg) seg.classList.add('win');
   asignarPremio(n);
   const res = $('#modal .r-res');
-  res.textContent = `🎁 ¡Premio Nº ${n}!`;
+  res.textContent = `¡Premio Nº ${n}!`;
   res.classList.add('show');
   $('#modal .r-btns').innerHTML = '<button class="btn big" data-r="cerrar">¡Listo!</button>';
   r.girando = false;
@@ -1189,8 +1241,7 @@ const acciones = {
     if (spControl() && sp.autoplay !== false) spPlay(SONGS[elegida]);
   },
   'sp-cancion': el => { spPlay(SONGS[+el.dataset.i]); return false; },
-  'sp-play': () => { const s = cancionActual(); if (s) spPlay(s); return false; },
-  'sp-pausa': () => { spAccion(spPausa, '⏸ En pausa'); return false; },
+  'sp-toggle': () => { spToggle(); return false; },
   'sp-login': () => { spLogin(); return false; },
   'sp-logout': () => { sp = { clientId: sp.clientId, ids: sp.ids }; spGuardar(); },
   'sp-resolver': () => { spResolverTodas(); return false; },
@@ -1290,7 +1341,7 @@ async function mantenerDespierto() {
   } catch {}
 }
 document.addEventListener('click', mantenerDespierto);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mantenerDespierto(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { mantenerDespierto(); spSincronizar(); } });
 
 if (SONGS.length < POR_CARTON) {
   document.body.innerHTML = `<p style="padding:20px">Hacen falta al menos ${POR_CARTON} canciones para armar cartones de ${CONFIG.filas}×${CONFIG.columnas}; hay ${SONGS.length}.</p>`;

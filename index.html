@@ -92,7 +92,7 @@ const CONFIG = {
     ['Miranda!', 'Tu Misterioso Alguien'],
     ['Turf', 'Loco Un Poco'],
     ['Turf', 'Pasos al Costado'],
-    ['Los Tipitos', 'Brujas'],
+    ['Fito Páez', 'Al Lado del Camino'],
     ['Intoxicados', 'Nunca Quise'],
     ['Airbag', 'Por Mil Noches'],
     ['No Te Va Gustar', 'A Las Nueve'],
@@ -606,8 +606,8 @@ async function spBuscar(s) {
   const k = spClave(s);
   if (sp.ids?.[k]) return sp.ids[k];
   for (const q of [`track:${s.titulo} artist:${spArtista(s)}`, `${s.titulo} ${spArtista(s)}`]) {
-    const j = await spApi('/search?' + new URLSearchParams({ q, type: 'track', limit: '1', market: CONFIG.spotifyPais }));
-    const t = j?.tracks?.items?.[0];
+    const j = await spApi('/search?' + new URLSearchParams({ q, type: 'track', limit: '10', market: CONFIG.spotifyPais }));
+    const t = spMejor(s, j?.tracks?.items || []);
     if (t) {
       const r = { id: t.id, nombre: t.name, artistas: t.artists.map(a => a.name).join(', ') };
       (sp.ids ||= {})[k] = r;
@@ -616,6 +616,16 @@ async function spBuscar(s) {
     }
   }
   return null;
+}
+// De los resultados de Spotify, el que mejor coincide en título y artista (a igualdad, el que Spotify puso primero).
+function spMejor(s, items) {
+  const a = normal(s.titulo), art = normal(spArtista(s));
+  const puntos = t => {
+    const b = normal(t.name), artistas = normal(t.artists.map(x => x.name).join(' '));
+    const titulo = b === a ? 4 : b.startsWith(a) || a.startsWith(b) ? 3 : b.includes(a) || a.includes(b) ? 2 : 0;
+    return titulo + (artistas.includes(art) ? 2 : 0);
+  };
+  return items.map((t, i) => ({ t, i, p: puntos(t) })).sort((x, y) => y.p - x.p || x.i - y.i)[0]?.t;
 }
 // ¿Lo que encontró Spotify parece otra canción? (para revisar la lista a mano)
 function spDudosa(s, r) {
@@ -684,6 +694,8 @@ async function spResolverTodas() {
   let n = 0;
   try {
     for (const s of SONGS) {
+      const k = spClave(s);
+      if (sp.ids?.[k] && spDudosa(s, sp.ids[k])) delete sp.ids[k]; // las dudosas se vuelven a buscar
       await spBuscar(s);
       spEstado(`Buscando canciones en Spotify… ${++n}/${SONGS.length}`);
     }

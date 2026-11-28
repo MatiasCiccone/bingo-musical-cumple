@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Bingo Musical</title>
+<script>
+/* =====================================================================
+   CONFIGURACIÓN — todo lo que define los cartones vive acá.
+   Si cambiás "semilla", "filas", "columnas" o "canciones", los cartones
+   cambian: volvé a imprimirlos. El código que sale impreso en cada cartón
+   tiene que coincidir con el que muestra la app en "Ajustes".
+   ===================================================================== */
+const CONFIG = {
+  titulo: 'Bingo Musical',
+  festejado: 'Cumple de Aneley',
+  semilla: 'cumple-2026',
+  filas: 5,
+  columnas: 5,
+  // Qué cuenta como LÍNEA (las diagonales solo valen si el cartón es cuadrado)
+  lineas: { horizontales: true, verticales: true, diagonales: true },
+  partidas: 3,
+  ganadoresLinea: 2,
+  ganadoresBingo: 1,
+  cartonesPorPartida: 30,
+  cartonesNuevosPorPartida: true,
+  segundosPorCancion: 45,
+  // [artista, título, id de Spotify opcional (lo que sigue a open.spotify.com/track/)]
+  // LISTA DE EJEMPLO — se reemplaza cuando definamos el estilo de música.
+  canciones: [
+    ['Queen', 'Bohemian Rhapsody'],
+    ['ABBA', 'Dancing Queen'],
+    ['Michael Jackson', 'Billie Jean'],
+    ['Madonna', 'Like a Prayer'],
+    ['Bon Jovi', "Livin' on a Prayer"],
+    ['The Beatles', 'Hey Jude'],
+    ['Whitney Houston', 'I Wanna Dance with Somebody'],
+    ['Gloria Gaynor', 'I Will Survive'],
+    ['Village People', 'Y.M.C.A.'],
+    ['Cyndi Lauper', 'Girls Just Want to Have Fun'],
+    ['a-ha', 'Take On Me'],
+    ['Queen', "Don't Stop Me Now"],
+    ['Daft Punk', 'Get Lucky'],
+    ['Mark Ronson ft. Bruno Mars', 'Uptown Funk'],
+    ['Pharrell Williams', 'Happy'],
+    ['Shakira', "Hips Don't Lie"],
+    ['Ricky Martin', 'Livin\' la Vida Loca'],
+    ['Luis Fonsi', 'Despacito'],
+    ['Soda Stereo', 'De Música Ligera'],
+    ['Los Fabulosos Cadillacs', 'Matador'],
+    ['Enanitos Verdes', 'Lamento Boliviano'],
+    ['Gilda', 'No me arrepiento de este amor'],
+    ['Los Auténticos Decadentes', 'La Guitarra'],
+    ['Patricio Rey y sus Redonditos de Ricota', 'Jijiji'],
+    ['Charly García', 'Demoliendo hoteles'],
+    ['Fito Páez', 'Mariposa Tecknicolor'],
+    ['Andrés Calamaro', 'Flaca'],
+    ['Bersuit Vergarabat', 'Señor Cobranza'],
+    ['Ráfaga', 'Mentirosa'],
+    ['Daddy Yankee', 'Gasolina'],
+    ['Bad Bunny', 'Tití Me Preguntó'],
+    ['Bizarrap & Shakira', 'Bzrp Music Sessions, Vol. 53'],
+    ['Dua Lipa', 'Levitating'],
+    ['The Weeknd', 'Blinding Lights'],
+    ['Harry Styles', 'As It Was'],
+    ['Ed Sheeran', 'Shape of You'],
+    ['Coldplay', 'Viva la Vida'],
+    ['Oasis', 'Wonderwall'],
+    ['Nirvana', 'Smells Like Teen Spirit'],
+    ["Guns N' Roses", "Sweet Child O' Mine"],
+    ['AC/DC', 'Highway to Hell'],
+    ['Survivor', 'Eye of the Tiger'],
+    ['Europe', 'The Final Countdown'],
+    ['Earth, Wind & Fire', 'September'],
+    ['Bee Gees', "Stayin' Alive"],
+    ['Donna Summer', 'Hot Stuff'],
+    ['Britney Spears', '...Baby One More Time'],
+    ['Spice Girls', 'Wannabe'],
+    ['Backstreet Boys', "Everybody (Backstreet's Back)"],
+    ['Las Ketchup', 'Aserejé'],
+    ['Los del Río', 'Macarena'],
+    ['Carlos Vives & Shakira', 'La Bicicleta'],
+    ['Juanes', 'La Camisa Negra'],
+    ['Maná', 'Rayando el Sol'],
+    ['Ricky Martin', 'La Copa de la Vida'],
+    ['Chayanne', 'Torero'],
+    ['Lady Gaga', 'Bad Romance'],
+    ['Rihanna', 'Umbrella'],
+    ['Beyoncé', 'Crazy in Love'],
+    ['Black Eyed Peas', 'I Gotta Feeling'],
+  ],
+};
+</script>
+<style>
+:root {
+  --bg: #160f2e;
+  --panel: #231a45;
+  --panel2: #2e2358;
+  --line: #3d3170;
+  --ink: #f4f0ff;
+  --dim: #a89fcb;
+  --accent: #ff4fa3;
+  --accent2: #ffcf3f;
+  --ok: #3ddc97;
+  --warn: #ffb03f;
+  --bad: #ff6b6b;
+  --spotify: #1ed760;
+  /* colores del cartón impreso */
+  --p-ink: #1d1533;
+  --p-accent: #7b2ff7;
+  --p-accent2: #ff4fa3;
+  --p-cell: #f6f1ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body {
+  font: 16px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left));
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:disabled { opacity: .4; cursor: default; }
+input { font: inherit; }
+.dim { color: var(--dim); }
+
+/* ---------- cabecera ---------- */
+.top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 0; }
+.brand { display: flex; gap: 12px; align-items: center; }
+.logo { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 26px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+.brand h1 { margin: 0; font-size: 22px; }
+.brand .sub { color: var(--dim); font-size: 14px; }
+.tabs { display: flex; gap: 6px; background: var(--panel); padding: 5px; border-radius: 14px; flex-wrap: wrap; }
+.tabs button { border: 0; background: none; padding: 10px 16px; border-radius: 10px; color: var(--dim); }
+.tabs button.on { background: var(--panel2); color: var(--ink); font-weight: 600; }
+
+.pills { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.pill { flex: 1 1 160px; border: 1px solid var(--line); background: var(--panel); padding: 10px 14px; border-radius: 14px; text-align: left; font-weight: 600; }
+.pill small { display: block; font-weight: 400; color: var(--dim); font-size: 13px; }
+.pill.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.pill.fin small { color: var(--ok); }
+
+/* ---------- paneles y botones ---------- */
+.panel { background: var(--panel); border-radius: 18px; padding: 16px 18px; margin-bottom: 14px; }
+.panel h3 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
+.btn { border: 0; border-radius: 14px; padding: 12px 18px; background: var(--panel2); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
+.btn.big { font-size: 22px; padding: 18px 28px; background: linear-gradient(135deg, var(--accent), #ff7a59); color: #fff; flex: 1 1 260px; }
+.btn.spot { background: var(--spotify); color: #062b14; font-size: 18px; padding: 18px 22px; }
+.btn.ghost { background: none; border: 1px solid var(--line); color: var(--dim); }
+.btn.danger { background: none; border: 1px solid var(--bad); color: var(--bad); }
+.btn.okb { background: var(--ok); color: #05301e; }
+
+/* ---------- juego ---------- */
+.juego { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 820px) { .juego, .validar { grid-template-columns: 1fr !important; } }
+.now { background: radial-gradient(circle at 15% 0%, #4b2a8f 0%, var(--panel) 60%); padding: 24px; }
+.now .turno { color: var(--accent2); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 14px; }
+.now .turno span { color: var(--dim); font-weight: 400; }
+.now .titulo { font-size: clamp(28px, 4.5vw, 48px); font-weight: 800; line-height: 1.1; margin: 8px 0 4px; }
+.now .titulo.dim { color: var(--dim); }
+.now .artista { font-size: 20px; color: var(--dim); }
+.acciones { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+.banner { border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.banner.idle { background: var(--panel); color: var(--dim); }
+.banner.alert { background: var(--accent2); color: #2b1d00; animation: pulso 1.2s ease-in-out 3; }
+.banner.pend { background: #3a2c12; color: var(--warn); }
+.banner.win { background: var(--ok); color: #05301e; font-size: 18px; }
+.banner b { margin-right: 6px; }
+.chip { border: 0; border-radius: 999px; padding: 8px 14px; background: rgba(0,0,0,.18); font-weight: 700; color: inherit; }
+.nota { color: var(--dim); font-size: 14px; margin: 0 0 10px 4px; }
+@keyframes pulso { 50% { transform: scale(1.02); } }
+
+.premio { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.premio:first-of-type { border-top: 0; }
+.premio > span { width: 72px; color: var(--dim); }
+.premio em { color: var(--dim); font-style: normal; }
+.premio.ok b { color: var(--ok); font-size: 18px; }
+.premio small { color: var(--dim); }
+.premio .x { margin-left: auto; border: 0; background: none; color: var(--dim); padding: 4px 8px; }
+
+.rapido { display: flex; gap: 8px; }
+.rapido input { flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--line); color: var(--ink); border-radius: 12px; padding: 12px; font-size: 20px; }
+
+.hist ol { list-style: none; padding: 0; margin: 0; max-height: 46vh; overflow: auto; }
+.hist li { display: grid; grid-template-columns: 38px minmax(0,1fr) auto; column-gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.hist li:first-child { border-top: 0; }
+.hist .n { grid-row: span 2; color: var(--accent2); font-weight: 700; text-align: right; }
+.hist .t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hist .a { color: var(--dim); font-size: 14px; grid-column: 2; }
+.hist .mini { grid-row: 1 / span 2; grid-column: 3; color: var(--spotify); text-decoration: none; font-size: 20px; padding: 4px 8px; }
+
+/* ---------- validar ---------- */
+.validar { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; align-items: start; }
+.display { font-size: 48px; font-weight: 800; text-align: center; background: var(--bg); border-radius: 14px; padding: 8px; margin-bottom: 12px; min-height: 76px; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.keypad button { border: 0; border-radius: 14px; background: var(--panel2); font-size: 26px; font-weight: 700; padding: 16px 0; }
+.keypad button.ok { background: var(--accent); color: #fff; }
+.veredicto { font-size: 20px; }
+.veredicto.si { background: var(--ok); color: #05301e; }
+.veredicto.no { background: #3a1f2a; color: var(--bad); }
+.veredicto.warn { background: #3a2c12; color: var(--warn); }
+.veredicto small { display: block; font-size: 15px; opacity: .85; margin-top: 4px; }
+.reg { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.cv-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.cv-head b { font-size: 22px; }
+.cv { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 6px; }
+.cv .cell { position: relative; background: var(--bg); border-radius: 10px; padding: 12px 6px 8px; min-height: 72px; display: flex; flex-direction: column; justify-content: center; text-align: center; border: 2px solid transparent; overflow-wrap: anywhere; }
+.cv .cell b { font-size: 13px; line-height: 1.15; }
+.cv .cell i { font-size: 11px; color: var(--dim); font-style: normal; margin-top: 3px; }
+.cv .cell.on { background: var(--accent); }
+.cv .cell.on i { color: rgba(255,255,255,.8); }
+.cv .cell.row-ok { border-color: var(--accent2); }
+.cv .cell .k { position: absolute; top: 3px; right: 6px; font-size: 11px; font-weight: 700; opacity: .85; }
+
+/* ---------- ajustes ---------- */
+.form-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.form-row input[type=number] { width: 110px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 10px; }
+.form-row input[type=checkbox] { width: 22px; height: 22px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.stat { background: var(--bg); border-radius: 12px; padding: 12px; }
+.stat b { display: block; font-size: 26px; color: var(--accent2); }
+.stat span { color: var(--dim); font-size: 14px; }
+details summary { cursor: pointer; color: var(--dim); }
+details ol { columns: 2 260px; font-size: 14px; color: var(--dim); }
+
+/* ---------- cartones (impresión) ---------- */
+.controles .fila-ctrl { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.controles input { width: 90px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 10px; }
+.hojas-wrap { overflow-x: auto; padding-bottom: 20px; }
+.hoja { width: 194mm; height: 280mm; margin: 0 auto 24px; background: #fff; padding: 0; display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: 0 0 0 8mm #fff, 0 10px 40px rgba(0,0,0,.5); color: var(--p-ink); }
+.corte { border-top: 0.3mm dashed #b9b0d0; }
+.cp { height: 136mm; border: 0.7mm solid var(--p-accent); border-radius: 5mm; padding: 3.5mm 4.5mm 2.5mm; display: flex; flex-direction: column; gap: 2.2mm;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
+.cp-head { display: flex; justify-content: space-between; align-items: center; }
+.cp-titulo { font-size: 17pt; font-weight: 900; color: var(--p-accent); line-height: 1; }
+.cp-sub { font-size: 10pt; color: var(--p-accent2); font-weight: 700; margin-top: 0.8mm; }
+.cp-num { text-align: right; }
+.cp-num span { display: block; font-size: 8pt; text-transform: uppercase; letter-spacing: .08em; color: #6d6488; }
+.cp-num b { font-size: 18pt; color: #fff; background: var(--p-accent2); border-radius: 2.5mm; padding: 0.3mm 2.5mm; }
+.cp-grid { flex: 1; min-height: 0; display: grid; gap: 1.2mm; }
+.cp-cell { background: var(--p-cell); border: 0.3mm solid #d8cdf5; border-radius: 2mm; padding: 0.8mm 1.2mm; display: flex; flex-direction: column; justify-content: center; text-align: center; overflow: hidden; min-height: 0; }
+.cp-cell b { font-size: 9.5pt; line-height: 1.1; }
+.cp-cell.l b { font-size: 8.5pt; }
+.cp-cell.xl b { font-size: 7.5pt; }
+.cp-cell i { font-style: normal; font-size: 6.5pt; color: #6d6488; margin-top: 0.6mm; line-height: 1.05; }
+.cp-foot { display: flex; justify-content: space-between; font-size: 7pt; color: #6d6488; }
+
+@page { size: A4 portrait; margin: 8mm; }
+@media print {
+  html, body { background: #fff; padding: 0; }
+  .no-print, header { display: none !important; }
+  .hojas-wrap { overflow: visible; padding: 0; }
+  .hoja { margin: 0; box-shadow: none; break-after: page; page-break-after: always; }
+  .hoja:last-child { break-after: auto; page-break-after: auto; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+
+/* ---------- utilidades ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+function hash32(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+  h = Math.imul(h ^ (h >>> 16), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+function rng(seed) {
+  let a = hash32(seed);
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const azar = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+
+/* ---------- canciones y cartones (deterministas) ---------- */
+const SONGS = CONFIG.canciones.map(([artista, titulo, spotify], i) => ({ i, artista, titulo, spotify }));
+const POR_CARTON = CONFIG.filas * CONFIG.columnas;
+const HUELLA = hash32(JSON.stringify([CONFIG.semilla, CONFIG.filas, CONFIG.columnas, CONFIG.canciones]))
+  .toString(36).toUpperCase().padStart(4, '0').slice(-4);
+
+// Cada línea ganadora es una lista de posiciones (0..POR_CARTON-1) del cartón, leído de izquierda a derecha y de arriba abajo.
+const LINEAS = (() => {
+  const F = CONFIG.filas, C = CONFIG.columnas, L = [], at = (f, c) => f * C + c;
+  const rango = k => Array.from({ length: k }, (_, i) => i);
+  if (CONFIG.lineas.horizontales) for (let f = 0; f < F; f++) L.push({ nombre: `fila ${f + 1}`, celdas: rango(C).map(c => at(f, c)) });
+  if (CONFIG.lineas.verticales) for (let c = 0; c < C; c++) L.push({ nombre: `columna ${c + 1}`, celdas: rango(F).map(f => at(f, c)) });
+  if (CONFIG.lineas.diagonales && F === C) {
+    L.push({ nombre: 'diagonal ↘', celdas: rango(F).map(i => at(i, i)) });
+    L.push({ nombre: 'diagonal ↙', celdas: rango(F).map(i => at(i, C - 1 - i)) });
+  }
+  return L;
+})();
+const REGLA_LINEA = [CONFIG.lineas.horizontales && 'horizontal', CONFIG.lineas.verticales && 'vertical',
+  CONFIG.lineas.diagonales && CONFIG.filas === CONFIG.columnas && 'diagonal'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' o $1');
+
+const cache = new Map();
+function carton(n) {
+  if (cache.has(n)) return cache.get(n);
+  const r = rng(CONFIG.semilla + '|' + n);
+  const idx = SONGS.map(s => s.i);
+  for (let i = 0; i < POR_CARTON; i++) {
+    const j = i + Math.floor(r() * (idx.length - i));
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+  }
+  const celdas = idx.slice(0, POR_CARTON);
+  cache.set(n, celdas);
+  return celdas;
+}
+
+/* ---------- estado ---------- */
+const KEY_EST = 'bingo-estado-' + HUELLA;
+const KEY_AJ = 'bingo-ajustes-' + HUELLA;
+let ajustes = Object.assign({
+  porPartida: CONFIG.cartonesPorPartida,
+  nuevos: CONFIG.cartonesNuevosPorPartida,
+  segundos: CONFIG.segundosPorCancion,
+}, load(KEY_AJ, {}));
+const estadoInicial = () => ({ actual: 0, partidas: Array.from({ length: CONFIG.partidas }, () => ({ sorteadas: [], lineas: [], bingos: [] })) });
+let estado = load(KEY_EST, null) || estadoInicial();
+const guardar = () => save(KEY_EST, estado);
+
+const total = () => ajustes.nuevos ? ajustes.porPartida * CONFIG.partidas : ajustes.porPartida;
+const rango = p => ajustes.nuevos ? [p * ajustes.porPartida + 1, (p + 1) * ajustes.porPartida] : [1, ajustes.porPartida];
+const partidaDe = n => ajustes.nuevos ? Math.ceil(n / ajustes.porPartida) - 1 : null;
+const pad = n => String(n).padStart(String(total()).length, '0');
+
+let ui = { vista: 'juego', valTexto: '', valCarton: null, desde: 1, hasta: total() };
+
+/* ---------- análisis ---------- */
+function turnos(sorteadas) {
+  const t = new Array(SONGS.length).fill(0);
+  sorteadas.forEach((s, i) => { t[s] = i + 1; });
+  return t;
+}
+// Para cada línea posible: en qué canción (turno) se completó. Infinity = todavía no.
+function analizar(n, turnOf) {
+  const celdas = carton(n);
+  const lineas = LINEAS.map(l => {
+    let m = 0;
+    for (const k of l.celdas) { const x = turnOf[celdas[k]]; if (!x) return Infinity; if (x > m) m = x; }
+    return m;
+  });
+  let bingo = 0;
+  for (const s of celdas) { const x = turnOf[s]; if (!x) { bingo = Infinity; break; } if (x > bingo) bingo = x; }
+  return { celdas, lineas, linea: Math.min(...lineas), bingo };
+}
+function resumen(p) {
+  const g = estado.partidas[p], t = g.sorteadas.length, turnOf = turnos(g.sorteadas);
+  const [a, b] = rango(p);
+  const conLinea = new Set(g.lineas.map(w => w.carton)), conBingo = new Set(g.bingos.map(w => w.carton));
+  const lineasLibres = g.lineas.length < CONFIG.ganadoresLinea, bingoLibre = g.bingos.length < CONFIG.ganadoresBingo;
+  const r = { t, terminada: !bingoLibre, lineasLibres, nuevasLineas: [], nuevosBingos: [], pendLineas: [], pendBingos: [] };
+  if (!t) return r;
+  for (let n = a; n <= b; n++) {
+    const x = analizar(n, turnOf);
+    if (lineasLibres && !conLinea.has(n) && !conBingo.has(n) && x.linea <= t) (x.linea === t ? r.nuevasLineas : r.pendLineas).push(n);
+    if (bingoLibre && !conBingo.has(n) && x.bingo <= t) (x.bingo === t ? r.nuevosBingos : r.pendBingos).push(n);
+  }
+  return r;
+}
+function simular(p, veces = 400) {
+  const [a, b] = rango(p), cards = [];
+  for (let n = a; n <= b; n++) cards.push(carton(n));
+  const L = SONGS.length, order = SONGS.map(s => s.i), turnOf = new Array(L);
+  let s1 = 0, s2 = 0, sb = 0;
+  for (let k = 0; k < veces; k++) {
+    for (let i = L - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    order.forEach((s, i) => { turnOf[s] = i + 1; });
+    const lineas = []; let bingo = Infinity;
+    for (const c of cards) {
+      let mn = Infinity, mx = 0;
+      for (const l of LINEAS) { let m = 0; for (const k of l.celdas) if (turnOf[c[k]] > m) m = turnOf[c[k]]; if (m < mn) mn = m; }
+      for (const s of c) if (turnOf[s] > mx) mx = turnOf[s];
+      lineas.push(mn); if (mx < bingo) bingo = mx;
+    }
+    lineas.sort((x, y) => x - y);
+    s1 += lineas[0]; s2 += lineas[Math.min(1, lineas.length - 1)]; sb += bingo;
+  }
+  return { l1: s1 / veces, l2: s2 / veces, bingo: sb / veces };
+}
+
+/* ---------- Spotify ---------- */
+function spotifyHref(s) {
+  if (s.spotify) return `https://open.spotify.com/track/${encodeURIComponent(s.spotify)}`;
+  return `spotify:search:${encodeURIComponent(s.artista + ' ' + s.titulo)}`;
+}
+const spotifyBtn = (s, cls, label) => `<a class="${cls}" href="${esc(spotifyHref(s))}" target="_blank" rel="noopener">${label}</a>`;
+
+/* ---------- vistas ---------- */
+function render() {
+  const v = ui.vista;
+  const tabs = [['juego', 'Juego'], ['validar', 'Validar cartón'], ['cartones', 'Cartones'], ['ajustes', 'Ajustes']];
+  $('#app').innerHTML = `
+    <header class="top">
+      <div class="brand"><div class="logo">♪</div><div><h1>${esc(CONFIG.titulo)}</h1><div class="sub">${esc(CONFIG.festejado)}</div></div></div>
+      <nav class="tabs">${tabs.map(([k, l]) => `<button data-act="vista" data-v="${k}" class="${v === k ? 'on' : ''}">${l}</button>`).join('')}</nav>
+    </header>
+    ${v === 'juego' || v === 'validar' ? pillsHTML() : ''}
+    <main>${({ juego: vJuego, validar: vValidar, cartones: vCartones, ajustes: vAjustes })[v]()}</main>`;
+}
+
+function pillsHTML() {
+  return `<div class="pills">${estado.partidas.map((g, i) => {
+    const fin = g.bingos.length >= CONFIG.ganadoresBingo, [a, b] = rango(i);
+    const st = fin ? 'terminada ✓' : g.sorteadas.length ? `${g.sorteadas.length} canciones` : 'sin empezar';
+    return `<button data-act="partida" data-p="${i}" class="pill ${i === estado.actual ? 'on' : ''} ${fin ? 'fin' : ''}">Partida ${i + 1}<small>${st}${ajustes.nuevos ? ` · cartones ${a}–${b}` : ''}</small></button>`;
+  }).join('')}</div>`;
+}
+
+function vJuego() {
+  const p = estado.actual, g = estado.partidas[p], r = resumen(p);
+  const ult = g.sorteadas.length ? SONGS[g.sorteadas[g.sorteadas.length - 1]] : null;
+  const quedan = SONGS.length - g.sorteadas.length;
+  const now = ult
+    ? `<div class="turno">Canción ${r.t} <span>· quedan ${quedan}</span></div>
+       <div class="titulo">${esc(ult.titulo)}</div><div class="artista">${esc(ult.artista)}</div>`
+    : `<div class="turno">Partida ${p + 1}</div><div class="titulo dim">Lista para empezar</div><div class="artista">${SONGS.length} canciones en juego</div>`;
+  return `<div class="juego">
+    <div>
+      <div class="panel now">${now}
+        <div class="acciones">
+          <button class="btn big" data-act="sortear" ${r.terminada || !quedan ? 'disabled' : ''}>🎲 Sacar canción</button>
+          ${ult ? spotifyBtn(ult, 'btn spot', '▶ Abrir en Spotify') : ''}
+        </div>
+      </div>
+      ${bannerHTML(r, p)}
+      <div class="panel hist"><h3>Ya sonaron (${g.sorteadas.length})</h3>
+        ${g.sorteadas.length ? `<ol>${g.sorteadas.map((s, i) => [SONGS[s], i + 1]).reverse().map(([s, n]) =>
+          `<li><span class="n">${n}</span><span class="t">${esc(s.titulo)}</span><span class="a">${esc(s.artista)}</span>${spotifyBtn(s, 'mini', '▶')}</li>`).join('')}</ol>`
+          : '<div class="dim">Todavía nada.</div>'}
+      </div>
+    </div>
+    <aside>
+      ${premiosHTML(p)}
+      <div class="panel"><h3>Validar cartón</h3>
+        <form class="rapido" data-form="rapido"><input name="n" type="number" inputmode="numeric" min="1" max="${total()}" placeholder="Nº de cartón"><button class="btn okb">Validar</button></form>
+      </div>
+      <button class="btn ghost" style="width:100%" data-act="deshacer" ${g.sorteadas.length ? '' : 'disabled'}>↶ Deshacer última canción</button>
+    </aside>
+  </div>`;
+}
+
+function bannerHTML(r, p) {
+  const chips = arr => arr.map(n => `<button class="chip" data-act="ver" data-n="${n}">Cartón ${pad(n)}</button>`).join('');
+  if (r.terminada) {
+    const w = estado.partidas[p].bingos.map(x => pad(x.carton)).join(', ');
+    const sig = p < CONFIG.partidas - 1 ? `<button class="btn" data-act="partida" data-p="${p + 1}">Ir a la partida ${p + 2} →</button>` : '<span>¡Fin del bingo! 🎂</span>';
+    return `<div class="banner win"><b>🏆 ¡Partida ${p + 1} terminada!</b> Bingo: cartón ${w} ${sig}</div>`;
+  }
+  if (!r.t) return `<div class="banner idle">Tocá <b>Sacar canción</b> para empezar.</div>`;
+  let h = '';
+  if (r.nuevosBingos.length) h += `<div class="banner alert"><b>🎉 ¡Hay BINGO en esta canción!</b>${chips(r.nuevosBingos)}</div>`;
+  if (r.nuevasLineas.length) h += `<div class="banner alert"><b>🎉 ¡Hay LÍNEA en esta canción!</b>${chips(r.nuevasLineas)}</div>`;
+  if (!h) h = `<div class="banner idle">Sin ganadores nuevos en esta canción.</div>`;
+  if (r.pendBingos.length) h += `<div class="banner pend">Bingo de canciones anteriores, sin validar: ${chips(r.pendBingos)}</div>`;
+  if (r.pendLineas.length) h += `<div class="banner pend">Línea de canciones anteriores, sin validar: ${chips(r.pendLineas)}</div>`;
+  if (r.nuevosBingos.length || r.pendBingos.length || r.nuevasLineas.length || r.pendLineas.length)
+    h += `<div class="nota">El juego sigue: seguí sacando canciones hasta que alguien lo cante y valides su cartón.</div>`;
+  if (!r.lineasLibres) h += `<div class="nota">Las ${CONFIG.ganadoresLinea} líneas ya tienen ganador: ahora se juega por el bingo.</div>`;
+  return h;
+}
+
+function premiosHTML(p) {
+  const g = estado.partidas[p];
+  const row = (label, w, tipo, i) => `<div class="premio ${w ? 'ok' : ''}"><span>${label}</span>${w
+    ? `<b>Cartón ${pad(w.carton)}</b><small>canción ${w.turno}</small><button class="x" data-act="quitar" data-tipo="${tipo}" data-i="${i}" aria-label="Quitar ganador">✕</button>`
+    : '<em>—</em>'}</div>`;
+  let h = '';
+  for (let i = 0; i < CONFIG.ganadoresLinea; i++) h += row(`Línea ${i + 1}`, g.lineas[i], 'lineas', i);
+  for (let i = 0; i < CONFIG.ganadoresBingo; i++) h += row(CONFIG.ganadoresBingo > 1 ? `Bingo ${i + 1}` : 'Bingo', g.bingos[i], 'bingos', i);
+  return `<div class="panel"><h3>Ganadores · partida ${p + 1}</h3>${h}</div>`;
+}
+
+function vValidar() {
+  const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<button data-act="tecla" data-k="${k}">${k}</button>`).join('');
+  return `<div class="validar">
+    <div class="panel">
+      <h3>Número de cartón</h3>
+      <div class="display">${ui.valTexto ? esc(ui.valTexto) : '<span class="dim">—</span>'}</div>
+      <div class="keypad">${keys}<button data-act="tecla" data-k="borrar">⌫</button><button data-act="tecla" data-k="0">0</button><button class="ok" data-act="tecla" data-k="ok">OK</button></div>
+    </div>
+    <div>${ui.valCarton ? resultadoHTML(ui.valCarton, estado.actual) : '<div class="panel dim">Ingresá el número del cartón que cantó línea o bingo.</div>'}</div>
+  </div>`;
+}
+
+function resultadoHTML(n, p) {
+  if (n < 1 || n > total()) return `<div class="panel veredicto no">No existe el cartón ${n}. Hay cartones del 1 al ${total()}.</div>`;
+  const g = estado.partidas[p], t = g.sorteadas.length, turnOf = turnos(g.sorteadas), x = analizar(n, turnOf);
+  const pd = partidaDe(n), ajeno = pd !== null && pd !== p;
+  const yaL = g.lineas.findIndex(w => w.carton === n), yaB = g.bingos.findIndex(w => w.carton === n);
+  const lineasLibres = g.lineas.length < CONFIG.ganadoresLinea, bingoLibre = g.bingos.length < CONFIG.ganadoresBingo;
+  const tieneL = x.linea <= t, tieneB = x.bingo <= t;
+  const faltaLinea = Math.min(...LINEAS.map(l => l.celdas.filter(k => !turnOf[x.celdas[k]]).length));
+  const faltaBingo = x.celdas.filter(s => !turnOf[s]).length;
+  const completas = LINEAS.filter((l, i) => x.lineas[i] <= t);
+  const enLinea = new Set(completas.flatMap(l => l.celdas));
+  const tarde = k => k < t ? `<small>Se completó en la canción ${k}; ahora vamos por la ${t}.</small>` : '<small>Se completó con la última canción.</small>';
+
+  let h = '';
+  if (ajeno) h += `<div class="panel veredicto warn">⚠ Este cartón es de la partida ${pd + 1}, no de la partida ${p + 1}.</div>`;
+  if (tieneB) h += `<div class="panel veredicto si">✔ ¡BINGO! Cartón completo. ${tarde(x.bingo)}</div>`;
+  else if (tieneL) {
+    h += `<div class="panel veredicto si">✔ LÍNEA completa (${completas.map(l => l.nombre).join(', ')}). ${tarde(x.linea)}</div>`;
+  } else {
+    h += `<div class="panel veredicto no">✘ Todavía no.<small>Le falta${faltaLinea > 1 ? 'n' : ''} ${faltaLinea} para línea y ${faltaBingo} para bingo.</small></div>`;
+  }
+
+  const btns = [], notas = [];
+  if (!ajeno && tieneL && yaL < 0 && yaB < 0) {
+    if (lineasLibres) btns.push(`<button class="btn okb" data-act="registrar" data-tipo="lineas">Registrar ganador de LÍNEA ${g.lineas.length + 1}</button>`);
+    else if (!tieneB) notas.push(`Las ${CONFIG.ganadoresLinea} líneas ya tienen ganador.`);
+  }
+  if (!ajeno && tieneB && yaB < 0) {
+    if (bingoLibre) btns.push(`<button class="btn okb" data-act="registrar" data-tipo="bingos">Registrar ganador de BINGO</button>`);
+    else notas.push('El bingo ya tiene ganador.');
+  }
+  if (yaL >= 0) notas.push(`Ya está registrado como ganador de la línea ${yaL + 1}.`);
+  if (yaB >= 0) notas.push('Ya está registrado como ganador del bingo.');
+  if (btns.length || notas.length) h += `<div class="reg">${btns.join('')}${notas.map(s => `<span class="dim">${s}</span>`).join('')}</div>`;
+
+  h += `<div class="panel">
+    <div class="cv-head"><b>Cartón ${pad(n)}</b><span class="dim">${pd !== null ? `partida ${pd + 1} · ` : ''}código ${HUELLA}</span></div>
+    <div class="cv" style="--cols:${CONFIG.columnas}">${x.celdas.map((s, k) => {
+      const on = turnOf[s] > 0;
+      return `<div class="cell ${on ? 'on' : ''} ${enLinea.has(k) ? 'row-ok' : ''}"><b>${esc(SONGS[s].titulo)}</b><i>${esc(SONGS[s].artista)}</i>${on ? `<span class="k">#${turnOf[s]}</span>` : ''}</div>`;
+    }).join('')}</div>
+  </div>`;
+  return h;
+}
+
+function cartonImpresoHTML(n) {
+  const pd = partidaDe(n);
+  const cells = carton(n).map(s => {
+    const so = SONGS[s], len = so.titulo.length;
+    return `<div class="cp-cell ${len > 26 ? 'xl' : len > 16 ? 'l' : ''}"><b>${esc(so.titulo)}</b><i>${esc(so.artista)}</i></div>`;
+  }).join('');
+  return `<article class="cp">
+    <div class="cp-head">
+      <div><div class="cp-titulo">${esc(CONFIG.titulo)}</div><div class="cp-sub">${esc(CONFIG.festejado)}</div></div>
+      <div class="cp-num">${pd !== null ? `<span>Partida ${pd + 1}</span>` : '<span>Cartón</span>'}<b>Nº ${pad(n)}</b></div>
+    </div>
+    <div class="cp-grid" style="grid-template-columns:repeat(${CONFIG.columnas},1fr);grid-template-rows:repeat(${CONFIG.filas},1fr)">${cells}</div>
+    <div class="cp-foot"><span>LÍNEA: ${CONFIG.columnas} en ${REGLA_LINEA} · BINGO: cartón completo</span><span>código ${HUELLA}</span></div>
+  </article>`;
+}
+
+function vCartones() {
+  const d = clamp(ui.desde || 1, 1, total()), h = clamp(ui.hasta || total(), d, total());
+  const nums = []; for (let n = d; n <= h; n++) nums.push(n);
+  const hojas = [];
+  for (let i = 0; i < nums.length; i += 2) {
+    hojas.push(`<div class="hoja">${cartonImpresoHTML(nums[i])}${nums[i + 1] ? `<div class="corte"></div>${cartonImpresoHTML(nums[i + 1])}` : ''}</div>`);
+  }
+  return `<div class="panel no-print controles">
+      <h3>Cartones para imprimir</h3>
+      <p>2 cartones por hoja A4. Hay ${total()} cartones: ${ajustes.nuevos
+        ? `${ajustes.porPartida} por partida, uno nuevo en cada partida (cada cartón dice a qué partida pertenece).`
+        : `los mismos ${ajustes.porPartida} para las ${CONFIG.partidas} partidas.`}</p>
+      <div class="fila-ctrl">
+        <label>Desde <input id="imp-desde" type="number" inputmode="numeric" min="1" max="${total()}" value="${d}"></label>
+        <label>Hasta <input id="imp-hasta" type="number" inputmode="numeric" min="1" max="${total()}" value="${h}"></label>
+        <button class="btn okb" data-act="imprimir">🖨 Imprimir ${nums.length} cartones (${hojas.length} hojas)</button>
+      </div>
+      <p class="dim">Al imprimir, elegí A4 y activá «gráficos de fondo» si aparece la opción. También podés guardar como PDF.</p>
+    </div>
+    <div class="hojas-wrap">${hojas.join('')}</div>`;
+}
+
+function vAjustes() {
+  const sim = simular(0), seg = ajustes.segundos;
+  const min = k => Math.round(k * seg / 60);
+  return `<div class="panel">
+      <h3>Cartones</h3>
+      <form data-form="ajustes">
+        <div class="form-row"><label>Cartones por partida (jugadores) <input name="porPartida" type="number" min="1" max="500" value="${ajustes.porPartida}"></label></div>
+        <div class="form-row"><label><input name="nuevos" type="checkbox" ${ajustes.nuevos ? 'checked' : ''}> Cartón nuevo en cada partida</label></div>
+        <div class="form-row"><label>Segundos que suena cada canción <input name="segundos" type="number" min="5" max="600" value="${seg}"></label></div>
+        <button class="btn okb">Guardar</button>
+        <p class="dim">Usá los mismos valores en el dispositivo donde imprimas y en el iPad. Código de esta configuración: <b>${HUELLA}</b> (sale impreso en cada cartón).</p>
+      </form>
+    </div>
+    <div class="panel">
+      <h3>Duración estimada por partida (${ajustes.porPartida} cartones, ${SONGS.length} canciones)</h3>
+      <div class="stats">
+        <div class="stat"><b>${sim.l1.toFixed(0)}</b><span>canciones hasta la 1ª línea (~${min(sim.l1)} min)</span></div>
+        <div class="stat"><b>${sim.l2.toFixed(0)}</b><span>hasta la 2ª línea (~${min(sim.l2)} min)</span></div>
+        <div class="stat"><b>${sim.bingo.toFixed(0)}</b><span>hasta el bingo (~${min(sim.bingo)} min)</span></div>
+      </div>
+      <p class="dim">Promedio de 400 partidas simuladas. Menos canciones en total o cartones más chicos acortan el juego.</p>
+    </div>
+    <div class="panel">
+      <h3>Canciones (${SONGS.length})</h3>
+      <details><summary>Ver lista</summary><ol>${SONGS.map(s => `<li>${esc(s.titulo)} — ${esc(s.artista)}</li>`).join('')}</ol></details>
+    </div>
+    <div class="panel">
+      <h3>Reiniciar</h3>
+      <div class="reg">
+        <button class="btn danger" data-act="reset-partida">Reiniciar partida ${estado.actual + 1}</button>
+        <button class="btn danger" data-act="reset-todo">Reiniciar las ${CONFIG.partidas} partidas</button>
+      </div>
+    </div>`;
+}
+
+/* ---------- acciones ---------- */
+function abrirValidacion(n) {
+  ui.vista = 'validar'; ui.valCarton = n; ui.valTexto = String(n);
+}
+
+const acciones = {
+  vista: el => { ui.vista = el.dataset.v; },
+  partida: el => { estado.actual = +el.dataset.p; ui.valCarton = null; ui.valTexto = ''; if (ui.vista !== 'validar') ui.vista = 'juego'; guardar(); },
+  sortear: () => {
+    const g = estado.partidas[estado.actual];
+    if (g.bingos.length >= CONFIG.ganadoresBingo) return;
+    const usadas = new Set(g.sorteadas), libres = SONGS.filter(s => !usadas.has(s.i));
+    if (!libres.length) return;
+    g.sorteadas.push(libres[Math.floor(azar() * libres.length)].i);
+    guardar();
+  },
+  deshacer: () => {
+    const g = estado.partidas[estado.actual];
+    if (!g.sorteadas.length) return;
+    const s = SONGS[g.sorteadas[g.sorteadas.length - 1]];
+    if (!confirm(`¿Deshacer «${s.titulo}»?`)) return false;
+    g.sorteadas.pop();
+    const t = g.sorteadas.length;
+    g.lineas = g.lineas.filter(w => w.turno <= t);
+    g.bingos = g.bingos.filter(w => w.turno <= t);
+    guardar();
+  },
+  ver: el => abrirValidacion(+el.dataset.n),
+  tecla: el => {
+    const k = el.dataset.k;
+    if (k === 'borrar') { ui.valTexto = ui.valTexto.slice(0, -1); ui.valCarton = null; }
+    else if (k === 'ok') ui.valCarton = parseInt(ui.valTexto, 10) || null;
+    else if (ui.valTexto.length < 4) { ui.valTexto = (ui.valTexto + k).replace(/^0+/, ''); ui.valCarton = null; }
+  },
+  registrar: el => {
+    const g = estado.partidas[estado.actual], tipo = el.dataset.tipo;
+    g[tipo].push({ carton: ui.valCarton, turno: g.sorteadas.length });
+    guardar();
+    ui.vista = 'juego'; ui.valCarton = null; ui.valTexto = '';
+  },
+  quitar: el => {
+    const g = estado.partidas[estado.actual], tipo = el.dataset.tipo, i = +el.dataset.i;
+    if (!confirm(`¿Quitar el cartón ${g[tipo][i].carton} de los ganadores?`)) return false;
+    g[tipo].splice(i, 1);
+    guardar();
+  },
+  imprimir: () => { window.print(); return false; },
+  'reset-partida': () => {
+    if (!confirm(`¿Borrar todas las canciones y ganadores de la partida ${estado.actual + 1}?`)) return false;
+    estado.partidas[estado.actual] = { sorteadas: [], lineas: [], bingos: [] };
+    guardar();
+  },
+  'reset-todo': () => {
+    if (!confirm('¿Borrar las canciones y ganadores de TODAS las partidas?')) return false;
+    estado = estadoInicial();
+    guardar();
+  },
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const fn = acciones[el.dataset.act];
+  if (fn && fn(el) !== false) { render(); window.scrollTo({ top: 0 }); }
+});
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, kind = f.dataset.form;
+  if (kind === 'rapido') {
+    const n = parseInt(f.n.value, 10);
+    if (n) { abrirValidacion(n); render(); }
+  } else if (kind === 'ajustes') {
+    ajustes = {
+      porPartida: clamp(parseInt(f.porPartida.value, 10) || 1, 1, 500),
+      nuevos: f.nuevos.checked,
+      segundos: clamp(parseInt(f.segundos.value, 10) || 45, 5, 600),
+    };
+    save(KEY_AJ, ajustes);
+    ui.desde = 1; ui.hasta = total();
+    render();
+  }
+});
+
+document.addEventListener('change', e => {
+  if (e.target.id === 'imp-desde') ui.desde = parseInt(e.target.value, 10) || 1;
+  else if (e.target.id === 'imp-hasta') ui.hasta = parseInt(e.target.value, 10) || total();
+  else return;
+  render();
+});
+
+/* Que la pantalla del iPad no se apague durante el juego */
+let wakeLock = null;
+async function mantenerDespierto() {
+  try {
+    if ('wakeLock' in navigator && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    }
+  } catch {}
+}
+document.addEventListener('click', mantenerDespierto);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mantenerDespierto(); });
+
+if (SONGS.length < POR_CARTON) {
+  document.body.innerHTML = `<p style="padding:20px">Hacen falta al menos ${POR_CARTON} canciones para armar cartones de ${CONFIG.filas}×${CONFIG.columnas}; hay ${SONGS.length}.</p>`;
+} else {
+  render();
+}
+</script>
+</body>
+</html>

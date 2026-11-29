@@ -1,0 +1,501 @@
+{
+  "ronda": 2,
+  "fecha": "2026-11-28",
+  "codigo": "E60W",
+  "version": 18,
+  "commit": "2e36443",
+  "config": {
+    "semilla": "cumple-2026-ronda2",
+    "filas": 5,
+    "columnas": 5,
+    "partidas": 2,
+    "cartonesPorPartida": 7,
+    "cancionesSeparadas": true,
+    "premios": {
+      "lineas": 4,
+      "bingos": 2
+    }
+  },
+  "canciones": [
+    {
+      "artista": "Soda Stereo",
+      "titulo": "Té Para Tres"
+    },
+    {
+      "artista": "Soda Stereo",
+      "titulo": "Un Millón de Años Luz"
+    },
+    {
+      "artista": "Gustavo Cerati",
+      "titulo": "Lago en el Cielo"
+    },
+    {
+      "artista": "Gustavo Cerati",
+      "titulo": "Bocanada"
+    },
+    {
+      "artista": "Los Fabulosos Cadillacs",
+      "titulo": "El Satánico Dr. Cadillac"
+    },
+    {
+      "artista": "Los Fabulosos Cadillacs",
+      "titulo": "Calaveras y Diablitos"
+    },
+    {
+      "artista": "Enanitos Verdes",
+      "titulo": "Amores Lejanos"
+    },
+    {
+      "artista": "Fito Páez",
+      "titulo": "Dar Es Dar"
+    },
+    {
+      "artista": "Fito Páez",
+      "titulo": "Circo Beat"
+    },
+    {
+      "artista": "Andrés Calamaro",
+      "titulo": "Paloma"
+    },
+    {
+      "artista": "Andrés Calamaro",
+      "titulo": "Los Aviones"
+    },
+    {
+      "artista": "Andrés Calamaro",
+      "titulo": "Media Verónica"
+    },
+    {
+      "artista": "Los Rodríguez",
+      "titulo": "Dulce Condena"
+    },
+    {
+      "artista": "Los Auténticos Decadentes",
+      "titulo": "El Murguero"
+    },
+    {
+      "artista": "Los Auténticos Decadentes",
+      "titulo": "Entregá el Marrón"
+    },
+    {
+      "artista": "Bersuit Vergarabat",
+      "titulo": "Yo Tomo"
+    },
+    {
+      "artista": "Divididos",
+      "titulo": "Qué Ves"
+    },
+    {
+      "artista": "Divididos",
+      "titulo": "Paisano de Hurlingham"
+    },
+    {
+      "artista": "Los Piojos",
+      "titulo": "Como Alí"
+    },
+    {
+      "artista": "Los Piojos",
+      "titulo": "Maradó"
+    },
+    {
+      "artista": "Los Piojos",
+      "titulo": "Bicho de Ciudad"
+    },
+    {
+      "artista": "La Renga",
+      "titulo": "Balada del Diablo y la Muerte"
+    },
+    {
+      "artista": "Patricio Rey y sus Redonditos de Ricota",
+      "titulo": "Juguetes Perdidos"
+    },
+    {
+      "artista": "Indio Solari",
+      "titulo": "Pabellón Séptimo"
+    },
+    {
+      "artista": "Vilma Palma e Vampiros",
+      "titulo": "Auto Rojo"
+    },
+    {
+      "artista": "Los Pericos",
+      "titulo": "Runaway"
+    },
+    {
+      "artista": "Attaque 77",
+      "titulo": "Donde las Águilas Se Atreven"
+    },
+    {
+      "artista": "Babasónicos",
+      "titulo": "Putita"
+    },
+    {
+      "artista": "Babasónicos",
+      "titulo": "Pijamas"
+    },
+    {
+      "artista": "Miranda!",
+      "titulo": "Prisionero"
+    },
+    {
+      "artista": "Miranda!",
+      "titulo": "Perfecta"
+    },
+    {
+      "artista": "Turf",
+      "titulo": "Casanova"
+    },
+    {
+      "artista": "Intoxicados",
+      "titulo": "Fuego"
+    },
+    {
+      "artista": "Airbag",
+      "titulo": "Cae el Sol"
+    },
+    {
+      "artista": "No Te Va Gustar",
+      "titulo": "Chau"
+    },
+    {
+      "artista": "Diego Torres",
+      "titulo": "Tratar de Estar Mejor"
+    },
+    {
+      "artista": "Tan Biónica",
+      "titulo": "Beautiful"
+    },
+    {
+      "artista": "Tan Biónica",
+      "titulo": "La Melodía de Dios"
+    },
+    {
+      "artista": "Abel Pintos",
+      "titulo": "Oncemil"
+    },
+    {
+      "artista": "Natalia Oreiro",
+      "titulo": "Me Muero de Amor"
+    },
+    {
+      "artista": "Ciro y los Persas",
+      "titulo": "Antes y Después"
+    },
+    {
+      "artista": "Las Pelotas",
+      "titulo": "Será"
+    },
+    {
+      "artista": "Rata Blanca",
+      "titulo": "Mujer Amante"
+    },
+    {
+      "artista": "Catupecu Machu",
+      "titulo": "Dale!"
+    },
+    {
+      "artista": "Los Caligaris",
+      "titulo": "Kilómetros"
+    },
+    {
+      "artista": "Los Cafres",
+      "titulo": "Tus Ojos"
+    },
+    {
+      "artista": "Dread Mar I",
+      "titulo": "Así Fue"
+    },
+    {
+      "artista": "Illya Kuryaki & The Valderramas",
+      "titulo": "Abarajame"
+    },
+    {
+      "artista": "Erreway",
+      "titulo": "Sólo Se Vive Una Vez"
+    },
+    {
+      "artista": "Soledad",
+      "titulo": "Tren del Cielo"
+    },
+    {
+      "artista": "Chaqueño Palavecino",
+      "titulo": "Amor Salvaje"
+    },
+    {
+      "artista": "Los Nocheros",
+      "titulo": "Entre la Tierra y el Cielo"
+    },
+    {
+      "artista": "Axel",
+      "titulo": "Celebra la Vida"
+    },
+    {
+      "artista": "Luciano Pereyra",
+      "titulo": "Como Tú"
+    },
+    {
+      "artista": "Bersuit Vergarabat",
+      "titulo": "Toco y Me Voy"
+    },
+    {
+      "artista": "Coti, Julieta Venegas & Paulina Rubio",
+      "titulo": "Nada Fue un Error"
+    },
+    {
+      "artista": "Bándalos Chinos",
+      "titulo": "Vámonos de Viaje"
+    },
+    {
+      "artista": "Viejas Locas",
+      "titulo": "Me Gustas Mucho"
+    },
+    {
+      "artista": "Gilda",
+      "titulo": "Se Me Ha Perdido un Corazón"
+    },
+    {
+      "artista": "Gilda",
+      "titulo": "Corazón Valiente"
+    },
+    {
+      "artista": "Gilda",
+      "titulo": "No Es Mi Despedida"
+    },
+    {
+      "artista": "Rodrigo",
+      "titulo": "Lo Mejor del Amor"
+    },
+    {
+      "artista": "Rodrigo",
+      "titulo": "Amor Clasificado"
+    },
+    {
+      "artista": "La Mona Jiménez",
+      "titulo": "Quién Se Ha Tomado Todo el Vino"
+    },
+    {
+      "artista": "Damas Gratis",
+      "titulo": "Me Vas a Extrañar"
+    },
+    {
+      "artista": "Los Abuelos de la Nada",
+      "titulo": "Mil Horas"
+    },
+    {
+      "artista": "Antonio Ríos",
+      "titulo": "Nunca Me Faltes"
+    },
+    {
+      "artista": "Amar Azul",
+      "titulo": "Yo Me Enamoré"
+    },
+    {
+      "artista": "Leo Mattioli",
+      "titulo": "Llorarás Más de Diez Veces"
+    },
+    {
+      "artista": "Walter Olmos",
+      "titulo": "Por Lo Que Yo Te Quiero"
+    },
+    {
+      "artista": "Márama",
+      "titulo": "Loquita"
+    },
+    {
+      "artista": "Rombai",
+      "titulo": "Noche Loca"
+    },
+    {
+      "artista": "La Mosca",
+      "titulo": "Para No Verte Más"
+    },
+    {
+      "artista": "Los Ángeles Azules & Natalia Lafourcade",
+      "titulo": "Nunca Es Suficiente"
+    },
+    {
+      "artista": "Lali",
+      "titulo": "Ego"
+    },
+    {
+      "artista": "Tini",
+      "titulo": "Cupido"
+    },
+    {
+      "artista": "Tini & Lalo Ebratt",
+      "titulo": "Fresa"
+    },
+    {
+      "artista": "María Becerra",
+      "titulo": "Automático"
+    },
+    {
+      "artista": "Nicki Nicole",
+      "titulo": "Colocao"
+    },
+    {
+      "artista": "Bizarrap & Nathy Peluso",
+      "titulo": "BZRP Music Sessions #36"
+    },
+    {
+      "artista": "Bizarrap & Duki",
+      "titulo": "BZRP Music Sessions #50"
+    },
+    {
+      "artista": "Duki",
+      "titulo": "Rockstar"
+    },
+    {
+      "artista": "Paulo Londra",
+      "titulo": "Tal Vez"
+    },
+    {
+      "artista": "Wos",
+      "titulo": "Andrómeda"
+    },
+    {
+      "artista": "Trueno",
+      "titulo": "Atrevido"
+    },
+    {
+      "artista": "LIT killah, Duki, Emilia & más",
+      "titulo": "Los del Espacio"
+    },
+    {
+      "artista": "Tiago PZK & LIT killah",
+      "titulo": "Entre Nosotros"
+    },
+    {
+      "artista": "L-Gante",
+      "titulo": "L-Gante RKT"
+    },
+    {
+      "artista": "Rusherking & Tiago PZK",
+      "titulo": "Además de Mí"
+    },
+    {
+      "artista": "Khea",
+      "titulo": "Ayer Me Llamó Mi Ex"
+    },
+    {
+      "artista": "Milo J",
+      "titulo": "Rara Vez"
+    },
+    {
+      "artista": "Nathy Peluso",
+      "titulo": "Sana Sana"
+    },
+    {
+      "artista": "Shakira",
+      "titulo": "Ciega, Sordomuda"
+    },
+    {
+      "artista": "Shakira & Rauw Alejandro",
+      "titulo": "Te Felicito"
+    },
+    {
+      "artista": "Ricky Martin",
+      "titulo": "Vuelve"
+    },
+    {
+      "artista": "Maná",
+      "titulo": "Clavado en un Bar"
+    },
+    {
+      "artista": "Juanes",
+      "titulo": "Es Por Ti"
+    },
+    {
+      "artista": "Alejandro Sanz",
+      "titulo": "Amiga Mía"
+    },
+    {
+      "artista": "Jarabe de Palo",
+      "titulo": "Depende"
+    },
+    {
+      "artista": "La Oreja de Van Gogh",
+      "titulo": "Puedes Contar Conmigo"
+    },
+    {
+      "artista": "Chayanne",
+      "titulo": "Salomé"
+    },
+    {
+      "artista": "Enrique Iglesias",
+      "titulo": "Súbeme la Radio"
+    },
+    {
+      "artista": "Daddy Yankee",
+      "titulo": "Rompe"
+    },
+    {
+      "artista": "Don Omar",
+      "titulo": "Dile"
+    },
+    {
+      "artista": "Carlos Vives",
+      "titulo": "La Gota Fría"
+    },
+    {
+      "artista": "Marc Anthony",
+      "titulo": "Valió la Pena"
+    },
+    {
+      "artista": "Karol G",
+      "titulo": "Provenza"
+    },
+    {
+      "artista": "Bad Bunny & Jhay Cortez",
+      "titulo": "Dákiti"
+    },
+    {
+      "artista": "Rosalía",
+      "titulo": "Malamente"
+    },
+    {
+      "artista": "Ricardo Arjona",
+      "titulo": "Historia de Taxi"
+    },
+    {
+      "artista": "Thalía",
+      "titulo": "Amor a la Mexicana"
+    },
+    {
+      "artista": "Paulina Rubio",
+      "titulo": "Y Yo Sigo Aquí"
+    },
+    {
+      "artista": "Julieta Venegas",
+      "titulo": "Me Voy"
+    },
+    {
+      "artista": "Café Tacvba",
+      "titulo": "Chilanga Banda"
+    },
+    {
+      "artista": "Nicky Jam & Enrique Iglesias",
+      "titulo": "El Perdón"
+    },
+    {
+      "artista": "Camilo",
+      "titulo": "Vida de Rico"
+    },
+    {
+      "artista": "Gente de Zona & Marc Anthony",
+      "titulo": "La Gozadera"
+    },
+    {
+      "artista": "Estopa",
+      "titulo": "Como Camarón"
+    },
+    {
+      "artista": "King África",
+      "titulo": "Bomba"
+    },
+    {
+      "artista": "Cristian Castro",
+      "titulo": "Azul"
+    }
+  ]
+}

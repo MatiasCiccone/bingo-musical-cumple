@@ -1,0 +1,501 @@
+{
+  "ronda": 1,
+  "fecha": "2026-11-28",
+  "codigo": "QID7",
+  "version": 15,
+  "commit": "17a6e7e",
+  "config": {
+    "semilla": "cumple-2026",
+    "filas": 5,
+    "columnas": 5,
+    "partidas": 3,
+    "cartonesPorPartida": 12,
+    "cancionesSeparadas": true,
+    "premios": {
+      "lineas": 6,
+      "bingos": 3
+    }
+  },
+  "canciones": [
+    {
+      "artista": "Soda Stereo",
+      "titulo": "De Música Ligera"
+    },
+    {
+      "artista": "Soda Stereo",
+      "titulo": "Zoom"
+    },
+    {
+      "artista": "Soda Stereo",
+      "titulo": "Ella Usó Mi Cabeza Como un Revólver"
+    },
+    {
+      "artista": "Gustavo Cerati",
+      "titulo": "Crimen"
+    },
+    {
+      "artista": "Gustavo Cerati",
+      "titulo": "Puente"
+    },
+    {
+      "artista": "Gustavo Cerati",
+      "titulo": "Adiós"
+    },
+    {
+      "artista": "Los Fabulosos Cadillacs",
+      "titulo": "Matador"
+    },
+    {
+      "artista": "Los Fabulosos Cadillacs",
+      "titulo": "Vasos Vacíos"
+    },
+    {
+      "artista": "Los Fabulosos Cadillacs",
+      "titulo": "Mal Bicho"
+    },
+    {
+      "artista": "Los Fabulosos Cadillacs",
+      "titulo": "Siguiendo la Luna"
+    },
+    {
+      "artista": "Enanitos Verdes",
+      "titulo": "Lamento Boliviano"
+    },
+    {
+      "artista": "Fito Páez",
+      "titulo": "Mariposa Tecknicolor"
+    },
+    {
+      "artista": "Fito Páez",
+      "titulo": "El Amor Después del Amor"
+    },
+    {
+      "artista": "Fito Páez",
+      "titulo": "Un Vestido y un Amor"
+    },
+    {
+      "artista": "Andrés Calamaro",
+      "titulo": "Flaca"
+    },
+    {
+      "artista": "Andrés Calamaro",
+      "titulo": "Estadio Azteca"
+    },
+    {
+      "artista": "Andrés Calamaro",
+      "titulo": "Crímenes Perfectos"
+    },
+    {
+      "artista": "Los Rodríguez",
+      "titulo": "Sin Documentos"
+    },
+    {
+      "artista": "Los Rodríguez",
+      "titulo": "Mi Enfermedad"
+    },
+    {
+      "artista": "Los Auténticos Decadentes",
+      "titulo": "La Guitarra"
+    },
+    {
+      "artista": "Los Auténticos Decadentes",
+      "titulo": "Loco (Tu Forma de Ser)"
+    },
+    {
+      "artista": "Los Auténticos Decadentes",
+      "titulo": "Los Piratas"
+    },
+    {
+      "artista": "Bersuit Vergarabat",
+      "titulo": "Señor Cobranza"
+    },
+    {
+      "artista": "Bersuit Vergarabat",
+      "titulo": "La Argentinidad al Palo"
+    },
+    {
+      "artista": "Bersuit Vergarabat",
+      "titulo": "La Bolsa"
+    },
+    {
+      "artista": "Bersuit Vergarabat",
+      "titulo": "Mi Caramelo"
+    },
+    {
+      "artista": "Divididos",
+      "titulo": "Spaghetti del Rock"
+    },
+    {
+      "artista": "Divididos",
+      "titulo": "Par Mil"
+    },
+    {
+      "artista": "Los Piojos",
+      "titulo": "El Farolito"
+    },
+    {
+      "artista": "Los Piojos",
+      "titulo": "Tan Solo"
+    },
+    {
+      "artista": "Los Piojos",
+      "titulo": "Verano del '92"
+    },
+    {
+      "artista": "La Renga",
+      "titulo": "El Final Es en Donde Partí"
+    },
+    {
+      "artista": "La Renga",
+      "titulo": "Hablando de la Libertad"
+    },
+    {
+      "artista": "Kapanga",
+      "titulo": "El Mono Relojero"
+    },
+    {
+      "artista": "Vilma Palma e Vampiros",
+      "titulo": "La Pachanga"
+    },
+    {
+      "artista": "Vilma Palma e Vampiros",
+      "titulo": "Bye Bye"
+    },
+    {
+      "artista": "Los Pericos",
+      "titulo": "Párate y Mira"
+    },
+    {
+      "artista": "Los Pericos",
+      "titulo": "Pupilas Lejanas"
+    },
+    {
+      "artista": "Attaque 77",
+      "titulo": "Arrancacorazones"
+    },
+    {
+      "artista": "Attaque 77",
+      "titulo": "Hacelo por Mí"
+    },
+    {
+      "artista": "Babasónicos",
+      "titulo": "Irresponsables"
+    },
+    {
+      "artista": "Babasónicos",
+      "titulo": "El Loco"
+    },
+    {
+      "artista": "Miranda!",
+      "titulo": "Don"
+    },
+    {
+      "artista": "Miranda!",
+      "titulo": "Yo Te Diré"
+    },
+    {
+      "artista": "Miranda!",
+      "titulo": "Tu Misterioso Alguien"
+    },
+    {
+      "artista": "Turf",
+      "titulo": "Loco Un Poco"
+    },
+    {
+      "artista": "Turf",
+      "titulo": "Pasos al Costado"
+    },
+    {
+      "artista": "Fito Páez",
+      "titulo": "Al Lado del Camino"
+    },
+    {
+      "artista": "Intoxicados",
+      "titulo": "Nunca Quise"
+    },
+    {
+      "artista": "Airbag",
+      "titulo": "Por Mil Noches"
+    },
+    {
+      "artista": "No Te Va Gustar",
+      "titulo": "A Las Nueve"
+    },
+    {
+      "artista": "Diego Torres",
+      "titulo": "Color Esperanza"
+    },
+    {
+      "artista": "Diego Torres",
+      "titulo": "Sueños"
+    },
+    {
+      "artista": "Tan Biónica",
+      "titulo": "Ciudad Mágica"
+    },
+    {
+      "artista": "Abel Pintos",
+      "titulo": "Sin Principio Ni Final"
+    },
+    {
+      "artista": "Abel Pintos",
+      "titulo": "La Llave"
+    },
+    {
+      "artista": "Natalia Oreiro",
+      "titulo": "Cambio Dolor"
+    },
+    {
+      "artista": "Natalia Oreiro",
+      "titulo": "Tu Veneno"
+    },
+    {
+      "artista": "Bandana",
+      "titulo": "Guapas"
+    },
+    {
+      "artista": "Gilda",
+      "titulo": "No Me Arrepiento de Este Amor"
+    },
+    {
+      "artista": "Gilda",
+      "titulo": "Fuiste"
+    },
+    {
+      "artista": "Rodrigo",
+      "titulo": "La Mano de Dios"
+    },
+    {
+      "artista": "Rodrigo",
+      "titulo": "Soy Cordobés"
+    },
+    {
+      "artista": "Ráfaga",
+      "titulo": "Mentirosa"
+    },
+    {
+      "artista": "Ráfaga",
+      "titulo": "Una Cerveza"
+    },
+    {
+      "artista": "Damas Gratis",
+      "titulo": "Se Te Ve la Tanga"
+    },
+    {
+      "artista": "Los Palmeras",
+      "titulo": "El Bombón"
+    },
+    {
+      "artista": "Pibes Chorros",
+      "titulo": "Duraznito"
+    },
+    {
+      "artista": "Los Wachiturros",
+      "titulo": "Tirate un Paso"
+    },
+    {
+      "artista": "Karina",
+      "titulo": "Corazón Mentiroso"
+    },
+    {
+      "artista": "Márama",
+      "titulo": "Todo Comenzó Bailando"
+    },
+    {
+      "artista": "Rombai",
+      "titulo": "Yo También"
+    },
+    {
+      "artista": "Lali",
+      "titulo": "Disciplina"
+    },
+    {
+      "artista": "Lali",
+      "titulo": "A Bailar"
+    },
+    {
+      "artista": "Tini & María Becerra",
+      "titulo": "Miénteme"
+    },
+    {
+      "artista": "Tini & L-Gante",
+      "titulo": "Bar"
+    },
+    {
+      "artista": "Trueno & Nicki Nicole",
+      "titulo": "Mamichula"
+    },
+    {
+      "artista": "Trueno",
+      "titulo": "Dance Crip"
+    },
+    {
+      "artista": "Nicki Nicole",
+      "titulo": "Wapo Traketero"
+    },
+    {
+      "artista": "Emilia",
+      "titulo": "La_Original.mp3"
+    },
+    {
+      "artista": "Emilia & Duki",
+      "titulo": "Como Si No Importara"
+    },
+    {
+      "artista": "Bizarrap & L-Gante",
+      "titulo": "BZRP Music Sessions #38"
+    },
+    {
+      "artista": "Bizarrap & Quevedo",
+      "titulo": "BZRP Music Sessions #52"
+    },
+    {
+      "artista": "Bizarrap & Shakira",
+      "titulo": "BZRP Music Sessions #53"
+    },
+    {
+      "artista": "Wos",
+      "titulo": "Canguro"
+    },
+    {
+      "artista": "Wos",
+      "titulo": "Arrancármelo"
+    },
+    {
+      "artista": "Duki",
+      "titulo": "Goteo"
+    },
+    {
+      "artista": "Duki",
+      "titulo": "She Don't Give a FO"
+    },
+    {
+      "artista": "Khea",
+      "titulo": "Loca"
+    },
+    {
+      "artista": "Paulo Londra",
+      "titulo": "Adán y Eva"
+    },
+    {
+      "artista": "Paulo Londra",
+      "titulo": "Nena Maldición"
+    },
+    {
+      "artista": "María Becerra",
+      "titulo": "Corazón Vacío"
+    },
+    {
+      "artista": "María Becerra",
+      "titulo": "Ramen para Dos"
+    },
+    {
+      "artista": "Shakira",
+      "titulo": "Estoy Aquí"
+    },
+    {
+      "artista": "Shakira",
+      "titulo": "Ojos Así"
+    },
+    {
+      "artista": "Shakira & Alejandro Sanz",
+      "titulo": "La Tortura"
+    },
+    {
+      "artista": "Ricky Martin",
+      "titulo": "La Copa de la Vida"
+    },
+    {
+      "artista": "Ricky Martin",
+      "titulo": "María"
+    },
+    {
+      "artista": "Maná",
+      "titulo": "Oye Mi Amor"
+    },
+    {
+      "artista": "Juanes",
+      "titulo": "La Camisa Negra"
+    },
+    {
+      "artista": "Juanes",
+      "titulo": "A Dios le Pido"
+    },
+    {
+      "artista": "Alejandro Sanz",
+      "titulo": "Corazón Partío"
+    },
+    {
+      "artista": "Jarabe de Palo",
+      "titulo": "La Flaca"
+    },
+    {
+      "artista": "Café Tacvba",
+      "titulo": "Eres"
+    },
+    {
+      "artista": "La Oreja de Van Gogh",
+      "titulo": "Rosas"
+    },
+    {
+      "artista": "Las Ketchup",
+      "titulo": "Aserejé"
+    },
+    {
+      "artista": "Los del Río",
+      "titulo": "Macarena"
+    },
+    {
+      "artista": "Chayanne",
+      "titulo": "Torero"
+    },
+    {
+      "artista": "Enrique Iglesias",
+      "titulo": "Experiencia Religiosa"
+    },
+    {
+      "artista": "Enrique Iglesias",
+      "titulo": "Bailando"
+    },
+    {
+      "artista": "Elvis Crespo",
+      "titulo": "Suavemente"
+    },
+    {
+      "artista": "Daddy Yankee",
+      "titulo": "Gasolina"
+    },
+    {
+      "artista": "Don Omar",
+      "titulo": "Danza Kuduro"
+    },
+    {
+      "artista": "Luis Fonsi & Daddy Yankee",
+      "titulo": "Despacito"
+    },
+    {
+      "artista": "J Balvin & Willy William",
+      "titulo": "Mi Gente"
+    },
+    {
+      "artista": "Carlos Vives & Shakira",
+      "titulo": "La Bicicleta"
+    },
+    {
+      "artista": "Marc Anthony",
+      "titulo": "Vivir Mi Vida"
+    },
+    {
+      "artista": "Karol G & Nicki Minaj",
+      "titulo": "Tusa"
+    },
+    {
+      "artista": "Bad Bunny",
+      "titulo": "Tití Me Preguntó"
+    },
+    {
+      "artista": "Rosalía",
+      "titulo": "Despechá"
+    }
+  ]
+}

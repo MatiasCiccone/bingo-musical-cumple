@@ -20,30 +20,30 @@
    tiene que coincidir con el que muestra la app en "Ajustes".
    ===================================================================== */
 // Se sube en cada publicación: sirve para saber si el iPad tiene la última versión (se ve en Ajustes).
-const VERSION = 15;
+const VERSION = 16;
 
 const CONFIG = {
   titulo: 'Bingo Musical',
   festejado: 'Cumple de Aneley',
-  semilla: 'cumple-2026',
+  semilla: 'cumple-2026-ronda2',
   filas: 5,
   columnas: 5,
   // Qué cuenta como LÍNEA (las diagonales solo valen si el cartón es cuadrado)
   lineas: { horizontales: true, verticales: true, diagonales: true },
-  partidas: 3,
+  partidas: 2,
   ganadoresLinea: 2,
   ganadoresBingo: 1,
-  cartonesPorPartida: 12,
+  cartonesPorPartida: 7,
   cartonesNuevosPorPartida: true,
-  // true: las canciones se reparten entre las partidas (120 / 3 = 40 por partida) y no se repiten.
+  // true: las canciones se reparten entre las partidas (120 / 2 = 60 por partida) y no se repiten.
   // Obliga a usar un cartón nuevo en cada partida.
   cancionesSeparadas: true,
   // Client ID de la app de Spotify (developer.spotify.com). Vacío = se carga desde Ajustes.
   spotifyClientId: '',
   spotifyPais: 'AR', // país donde se buscan las canciones
   segundosPorCancion: 45,
-  // Premios numerados que se sortean con la ruleta (entre las 3 partidas, sin repetir)
-  premios: { lineas: 6, bingos: 3 },
+  // Premios numerados que se sortean con la ruleta (entre las 2 partidas, sin repetir)
+  premios: { lineas: 4, bingos: 2 },
   // [artista, título, id de Spotify opcional (lo que sigue a open.spotify.com/track/)]
   // Mayoría argentinas, todas en español, de 1990 en adelante.
   canciones: [
@@ -351,7 +351,8 @@ details ol { columns: 2 260px; font-size: 14px; color: var(--dim); }
 @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
 
 /* ---------- cartones (impresión) ---------- */
-.controles .fila-ctrl { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.controles .fila-ctrl { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.controles .btn.ghost.on { background: var(--fucsia); border-color: var(--fucsia); color: #fff; }
 .controles input { width: 90px; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 10px; }
 .hojas-wrap { overflow-x: auto; padding-bottom: 20px; }
 .hoja { width: 194mm; height: 280mm; margin: 0 auto 24px; background: #fff; display: flex; flex-direction: column; justify-content: space-between;
@@ -1009,6 +1010,10 @@ function vCartones() {
       <p>2 cartones por hoja A4. Hay ${total()} cartones: ${ajustes.nuevos
         ? `${ajustes.porPartida} por partida, uno nuevo en cada partida (cada cartón dice a qué partida pertenece).`
         : `los mismos ${ajustes.porPartida} para las ${CONFIG.partidas} partidas.`}</p>
+      ${ajustes.nuevos ? `<div class="fila-ctrl">
+        <button class="btn ghost ${d === 1 && h === total() ? 'on' : ''}" data-act="imp-rango" data-d="1" data-h="${total()}">Todas (${total()})</button>
+        ${Array.from({ length: CONFIG.partidas }, (_, p) => { const [a, b] = rango(p); return `<button class="btn ghost ${d === a && h === b ? 'on' : ''}" data-act="imp-rango" data-d="${a}" data-h="${b}">Partida ${p + 1} (${a}–${b})</button>`; }).join('')}
+      </div>` : ''}
       <div class="fila-ctrl">
         <label>Desde <input id="imp-desde" type="number" inputmode="numeric" min="1" max="${total()}" value="${d}"></label>
         <label>Hasta <input id="imp-hasta" type="number" inputmode="numeric" min="1" max="${total()}" value="${h}"></label>
@@ -1330,6 +1335,7 @@ const acciones = {
     guardar();
   },
   imprimir: () => { window.print(); return false; },
+  'imp-rango': el => { ui.desde = +el.dataset.d; ui.hasta = +el.dataset.h; window.scrollTo({ top: 0 }); },
   'reset-partida': () => {
     if (!confirm(`¿Borrar todas las canciones y ganadores de la partida ${estado.actual + 1}?`)) return false;
     estado.partidas[estado.actual] = { sorteadas: [], lineas: [], bingos: [] };

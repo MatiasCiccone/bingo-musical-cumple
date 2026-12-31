@@ -6,12 +6,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Bingo Musical · Aneley</title>
+<title>Bingo Musical, fin de año</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="icon" href="assets/memoji.webp">
-<link rel="apple-touch-icon" href="assets/memoji.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0F4037">
+<link rel="icon" href="assets/brindis.svg">
+<link rel="apple-touch-icon" href="assets/brindis.png">
 <script>
 /* =====================================================================
    CONFIGURACIÓN — todo lo que define los cartones vive acá.
@@ -20,363 +21,434 @@
    tiene que coincidir con el que muestra la app en "Ajustes".
    ===================================================================== */
 // Se sube en cada publicación: sirve para saber si el iPad tiene la última versión (se ve en Ajustes).
-const VERSION = 19;
+const VERSION = 20;
 
 const CONFIG = {
   titulo: 'Bingo Musical',
-  festejado: 'Cumple de Aneley',
-  semilla: 'cumple-2026-ronda3',
+  evento: 'Fiesta de fin de año',
+  saludo: '¡Feliz 2027!',
+  semilla: 'fin-de-anio-2026',
   filas: 5,
   columnas: 5,
   // Qué cuenta como LÍNEA (las diagonales solo valen si el cartón es cuadrado)
   lineas: { horizontales: true, verticales: true, diagonales: true },
-  partidas: 2,
+  partidas: 3,
   ganadoresLinea: 2,
   ganadoresBingo: 1,
-  cartonesPorPartida: 10,
+  cartonesPorPartida: 15,
   cartonesNuevosPorPartida: true,
-  // true: las canciones se reparten entre las partidas (120 / 2 = 60 por partida) y no se repiten.
+  // true: las canciones se reparten entre las partidas (180 / 3 = 60 por partida) y no se repiten.
   // Obliga a usar un cartón nuevo en cada partida.
   cancionesSeparadas: true,
   // Client ID de la app de Spotify (developer.spotify.com). Vacío = se carga desde Ajustes.
   spotifyClientId: '',
   spotifyPais: 'AR', // país donde se buscan las canciones
   segundosPorCancion: 45,
-  // Premios numerados que se sortean con la ruleta (entre las 2 partidas, sin repetir)
-  premios: { lineas: 4, bingos: 2 },
+  // Premios numerados que se sortean con la ruleta (entre las 3 partidas, sin repetir)
+  premios: { lineas: 6, bingos: 3 },
   // [artista, título, id de Spotify opcional (lo que sigue a open.spotify.com/track/)]
-  // Mayoría argentinas, todas en español, de 1990 en adelante. Las rondas anteriores están en rondas/.
+  // Todas movidas, de 1970 a hoy, la mayoría en español. Cada grupo de tres va a las partidas 1, 2 y 3, en ese orden.
+  // Ninguna se usó en las rondas anteriores (están en rondas/).
   canciones: [
-    // Ronda 3: 60 de la ronda 1 y 60 de la ronda 2, elegidas al azar (30 y 30 en cada partida)
-    ["Divididos", "Par Mil"],
-    ["Gilda", "No Me Arrepiento de Este Amor"],
-    ["Daddy Yankee", "Rompe"],
-    ["Enrique Iglesias", "Súbeme la Radio"],
-    ["Tini & María Becerra", "Miénteme"],
-    ["Café Tacvba", "Eres"],
-    ["Gilda", "Se Me Ha Perdido un Corazón"],
-    ["Carlos Vives", "La Gota Fría"],
-    ["La Renga", "Hablando de la Libertad"],
-    ["Luis Fonsi & Daddy Yankee", "Despacito"],
-    ["Shakira & Rauw Alejandro", "Te Felicito"],
-    ["Miranda!", "Perfecta"],
-    ["María Becerra", "Ramen para Dos"],
-    ["Andrés Calamaro", "Flaca"],
-    ["Damas Gratis", "Me Vas a Extrañar"],
-    ["Walter Olmos", "Por Lo Que Yo Te Quiero"],
-    ["Fito Páez", "Al Lado del Camino"],
-    ["No Te Va Gustar", "A Las Nueve"],
-    ["Gilda", "Corazón Valiente"],
-    ["Tiago PZK & LIT killah", "Entre Nosotros"],
-    ["Los Pericos", "Pupilas Lejanas"],
-    ["Paulo Londra", "Adán y Eva"],
-    ["Tan Biónica", "La Melodía de Dios"],
-    ["Jarabe de Palo", "Depende"],
-    ["Miranda!", "Yo Te Diré"],
-    ["J Balvin & Willy William", "Mi Gente"],
-    ["Milo J", "Rara Vez"],
-    ["Turf", "Casanova"],
-    ["Lali", "Disciplina"],
-    ["Airbag", "Por Mil Noches"],
-    ["Rodrigo", "Lo Mejor del Amor"],
-    ["Nicki Nicole", "Colocao"],
-    ["Los Fabulosos Cadillacs", "Vasos Vacíos"],
-    ["Jarabe de Palo", "La Flaca"],
-    ["Los Piojos", "Bicho de Ciudad"],
-    ["Wos", "Andrómeda"],
-    ["Ráfaga", "Una Cerveza"],
-    ["Natalia Oreiro", "Tu Veneno"],
-    ["Estopa", "Como Camarón"],
-    ["Tini & Lalo Ebratt", "Fresa"],
-    ["María Becerra", "Corazón Vacío"],
-    ["Tini & L-Gante", "Bar"],
-    ["Bizarrap & Nathy Peluso", "BZRP Music Sessions #36"],
-    ["Illya Kuryaki & The Valderramas", "Abarajame"],
-    ["Los del Río", "Macarena"],
-    ["La Oreja de Van Gogh", "Rosas"],
-    ["L-Gante", "L-Gante RKT"],
-    ["La Oreja de Van Gogh", "Puedes Contar Conmigo"],
-    ["Bersuit Vergarabat", "La Argentinidad al Palo"],
-    ["Los Auténticos Decadentes", "La Guitarra"],
-    ["Rodrigo", "Amor Clasificado"],
-    ["Dread Mar I", "Así Fue"],
-    ["Bandana", "Guapas"],
-    ["Diego Torres", "Sueños"],
-    ["Patricio Rey y sus Redonditos de Ricota", "Juguetes Perdidos"],
-    ["La Mosca", "Para No Verte Más"],
-    ["Soda Stereo", "Zoom"],
-    ["Ráfaga", "Mentirosa"],
-    ["Antonio Ríos", "Nunca Me Faltes"],
-    ["Los Auténticos Decadentes", "Entregá el Marrón"],
-    ["Los Auténticos Decadentes", "Loco (Tu Forma de Ser)"],
-    ["Chayanne", "Torero"],
-    ["Café Tacvba", "Chilanga Banda"],
-    ["Gustavo Cerati", "Lago en el Cielo"],
-    ["Los Fabulosos Cadillacs", "Mal Bicho"],
-    ["Daddy Yankee", "Gasolina"],
-    ["Shakira", "Ciega, Sordomuda"],
-    ["Márama", "Loquita"],
-    ["La Renga", "El Final Es en Donde Partí"],
-    ["Emilia", "La_Original.mp3"],
-    ["Bándalos Chinos", "Vámonos de Viaje"],
-    ["Bizarrap & Duki", "BZRP Music Sessions #50"],
-    ["Rodrigo", "Soy Cordobés"],
-    ["Soda Stereo", "De Música Ligera"],
-    ["Nicky Jam & Enrique Iglesias", "El Perdón"],
-    ["Amar Azul", "Yo Me Enamoré"],
-    ["Marc Anthony", "Vivir Mi Vida"],
-    ["Trueno", "Dance Crip"],
-    ["Attaque 77", "Donde las Águilas Se Atreven"],
-    ["Andrés Calamaro", "Media Verónica"],
-    ["Shakira", "Ojos Así"],
-    ["Intoxicados", "Nunca Quise"],
-    ["Indio Solari", "Pabellón Séptimo"],
-    ["Los Fabulosos Cadillacs", "El Satánico Dr. Cadillac"],
-    ["Los Fabulosos Cadillacs", "Siguiendo la Luna"],
-    ["Fito Páez", "Mariposa Tecknicolor"],
-    ["LIT killah, Duki, Emilia & más", "Los del Espacio"],
-    ["Soda Stereo", "Té Para Tres"],
-    ["Los Piojos", "El Farolito"],
-    ["Fito Páez", "El Amor Después del Amor"],
-    ["Los Pericos", "Runaway"],
-    ["Los Piojos", "Maradó"],
-    ["Gustavo Cerati", "Adiós"],
-    ["Kapanga", "El Mono Relojero"],
-    ["Duki", "Rockstar"],
-    ["Los Cafres", "Tus Ojos"],
-    ["Los Auténticos Decadentes", "Los Piratas"],
-    ["Andrés Calamaro", "Crímenes Perfectos"],
-    ["Alejandro Sanz", "Amiga Mía"],
-    ["Divididos", "Paisano de Hurlingham"],
-    ["Márama", "Todo Comenzó Bailando"],
-    ["Miranda!", "Tu Misterioso Alguien"],
-    ["Juanes", "Es Por Ti"],
-    ["Coti, Julieta Venegas & Paulina Rubio", "Nada Fue un Error"],
-    ["Miranda!", "Don"],
-    ["Vilma Palma e Vampiros", "La Pachanga"],
-    ["Gilda", "No Es Mi Despedida"],
-    ["Erreway", "Sólo Se Vive Una Vez"],
-    ["Gustavo Cerati", "Puente"],
-    ["Bizarrap & L-Gante", "BZRP Music Sessions #38"],
-    ["Natalia Oreiro", "Me Muero de Amor"],
-    ["Marc Anthony", "Valió la Pena"],
-    ["Bersuit Vergarabat", "La Bolsa"],
-    ["Bizarrap & Quevedo", "BZRP Music Sessions #52"],
-    ["Airbag", "Cae el Sol"],
-    ["Karol G", "Provenza"],
-    ["Gilda", "Fuiste"],
-    ["Shakira", "Estoy Aquí"],
-    ["Don Omar", "Dile"],
-    ["Los Caligaris", "Kilómetros"],
+    // De los 70 para bailar y cantar
+    ["Raffaella Carrà", "Fiesta"],
+    ["Raffaella Carrà", "Hay Que Venir al Sur"],
+    ["Raffaella Carrà", "Caliente, Caliente"],
+    ["Donald", "Tiritando"],
+    ["Palito Ortega", "Yo Tengo Fe"],
+    ["Safari", "Estoy Hecho un Demonio"],
+    ["Daniel Magal", "Cara de Gitana"],
+    ["Cacho Castaña", "Quieren Matar al Ladrón"],
+    ["Luis Aguilé", "Es una Lata el Trabajar"],
+    ["Katunga", "Mirá Para Arriba, Mirá Para Abajo"],
+    ["Fórmula V", "Eva María"],
+    ["Los Diablos", "Un Rayo de Sol"],
+    ["Camilo Sesto", "Vivir Así Es Morir de Amor"],
+    ["Julio Iglesias", "Soy un Truhán, Soy un Señor"],
+    ["Roberto Carlos", "Un Millón de Amigos"],
+    ["Ricchi e Poveri", "Será Porque Te Amo"],
+    ["Umberto Tozzi", "Gloria"],
+    ["Al Bano & Romina Power", "Felicidad"],
+    ["José Luis Rodríguez", "Pavo Real"],
+    ["Juan Gabriel", "El Noa Noa"],
+    ["Pimpinela", "Olvídame y Pega la Vuelta"],
+    ["Peret", "Borriquito"],
+    ["Rodolfo Aicardi", "La Colegiala"],
+    ["Oscar D'León", "Llorarás"],
+    ["Celia Cruz & Johnny Pacheco", "Quimbara"],
+    ["Willie Colón & Rubén Blades", "Pedro Navaja"],
+    ["Joe Arroyo", "La Rebelión"],
+    // Rock y pop de los 80
+    ["Virus", "Wadu Wadu"],
+    ["Virus", "Luna de Miel en la Mano"],
+    ["Virus", "Hay Que Salir del Agujero Interior"],
+    ["Los Abuelos de la Nada", "Sin Gamulán"],
+    ["Los Abuelos de la Nada", "Costumbres Argentinas"],
+    ["Los Abuelos de la Nada", "No Te Enamores Nunca de Aquel Marinero Bengalí"],
+    ["Charly García", "Nos Siguen Pegando Abajo"],
+    ["Charly García", "Demoliendo Hoteles"],
+    ["Charly García", "No Voy en Tren"],
+    ["Soda Stereo", "Persiana Americana"],
+    ["Soda Stereo", "Sobredosis de T.V."],
+    ["Soda Stereo", "Nada Personal"],
+    ["Los Twist", "Pensé Que Se Trataba de Cieguitos"],
+    ["Viuda e Hijas de Roque Enroll", "Bikini a Lunares Amarillo"],
+    ["Raúl Porchetto", "Bailando en las Veredas"],
+    ["Miguel Mateos & Zas", "Tirá Para Arriba"],
+    ["GIT", "La Calle Es Su Lugar"],
+    ["Sumo", "La Rubia Tarada"],
+    ["Enanitos Verdes", "La Muralla Verde"],
+    ["Sumo", "Los Viejos Vinagres"],
+    ["Miguel Mateos & Zas", "Cuando Seas Grande"],
+    ["Patricio Rey y sus Redonditos de Ricota", "Ji Ji Ji"],
+    ["Patricio Rey y sus Redonditos de Ricota", "La Bestia Pop"],
+    ["Patricio Rey y sus Redonditos de Ricota", "Mi Perro Dinamita"],
+    ["Los Fabulosos Cadillacs", "Yo No Me Sentaría en Tu Mesa"],
+    ["Los Fabulosos Cadillacs", "Mi Novia Se Cayó en un Pozo Ciego"],
+    ["Los Fabulosos Cadillacs", "Carnaval Toda la Vida"],
+    ["Mecano", "Un Año Más"],
+    ["Mecano", "Me Colé en una Fiesta"],
+    ["Mecano", "Hoy No Me Puedo Levantar"],
+    ["Hombres G", "Devuélveme a Mi Chica"],
+    ["Hombres G", "Venezia"],
+    ["Hombres G", "Voy a Pasármelo Bien"],
+    ["Alaska y Dinarama", "A Quién Le Importa"],
+    ["Miguel Bosé", "Amante Bandido"],
+    ["Alaska y Dinarama", "Ni Tú Ni Nadie"],
+    ["Luis Miguel", "Ahora Te Puedes Marchar"],
+    ["Luis Miguel", "Cuando Calienta el Sol"],
+    ["Luis Miguel", "Será Que No Me Amas"],
+    ["Righeira", "Vamos a la Playa"],
+    ["Loco Mia", "Locomía"],
+    ["Los Toreros Muertos", "Mi Agüita Amarilla"],
+    ["Gipsy Kings", "Bamboleo"],
+    ["Gipsy Kings", "Volare"],
+    ["Los Lobos", "La Bamba"],
+    ["Miami Sound Machine", "Conga"],
+    ["Daniela Romo", "Yo No Te Pido la Luna"],
+    ["Emmanuel", "Toda la Vida"],
+    ["Wilfrido Vargas", "El Africano"],
+    ["Xuxa", "Ilarié"],
+    ["Banda Blanca", "Sopa de Caracol"],
+    // Fiesta de los 90
+    ["Juan Luis Guerra", "La Bilirrubina"],
+    ["Juan Luis Guerra", "El Costo de la Vida"],
+    ["Juan Luis Guerra", "A Pedir Su Mano"],
+    ["El Símbolo", "Levantando las Manos"],
+    ["The Sacados", "Ritmo de la Noche"],
+    ["El Símbolo", "1, 2, 3"],
+    ["Proyecto Uno", "El Tiburón"],
+    ["Ilegales", "Fiesta Caliente"],
+    ["Sandy & Papo", "La Hora de Bailar"],
+    ["Gilda", "Paisaje"],
+    ["Los Charros", "Amores Como el Nuestro"],
+    ["Grupo Sombras", "La Ventanita"],
+    ["Ricky Maravilla", "Qué Tendrá Ese Petiso"],
+    ["Alcides", "Violeta"],
+    ["Gladys La Bomba Tucumana", "La Pollera Amarilla"],
+    ["Rodrigo", "Ocho Cuarenta"],
+    ["Rodrigo", "Fuego y Pasión"],
+    ["Rodrigo", "Un Largo Camino al Cielo"],
+    ["La Mona Jiménez", "Beso a Beso"],
+    ["Walter Olmos", "No Me Mientas"],
+    ["La Mona Jiménez", "El Federal"],
+    ["Los Auténticos Decadentes", "Vení Raquel"],
+    ["Los Auténticos Decadentes", "Cómo Me Voy a Olvidar"],
+    ["Los Auténticos Decadentes", "Corazón"],
+    ["Fito Páez", "A Rodar Mi Vida"],
+    ["Ratones Paranoicos", "Rock del Gato"],
+    ["Los Pericos", "El Ritual de la Banana"],
+    ["Illya Kuryaki & The Valderramas", "Coolo"],
+    ["Illya Kuryaki & The Valderramas", "Jennifer del Estero"],
+    ["Turf", "Yo No Me Quiero Casar, ¿y Ud.?"],
+    ["La Mosca", "Todos Tenemos un Amor"],
+    ["La Mosca", "Yo Te Quiero Dar"],
+    ["La Mosca", "Muchachos, Ahora Nos Volvimos a Ilusionar"],
+    ["Bersuit Vergarabat", "Negra Murguera"],
+    ["Kapanga", "En el Camino"],
+    ["Los Caligaris", "Nadie Es Perfecto"],
+    ["Ricky Martin", "Livin' la Vida Loca"],
+    ["Ricky Martin", "Pégate"],
+    ["Ricky Martin", "La Mordidita"],
+    ["Chayanne", "Provócame"],
+    ["Chayanne", "Boom Boom"],
+    ["Chayanne", "Este Ritmo Se Baila Así"],
+    ["Celia Cruz", "La Vida Es un Carnaval"],
+    ["Celia Cruz", "La Negra Tiene Tumbao"],
+    ["Elvis Crespo", "Tu Sonrisa"],
+    ["Thalía", "Piel Morena"],
+    ["Selena", "Bidi Bidi Bom Bom"],
+    ["Gloria Trevi", "Pelo Suelto"],
+    // Del 2000 a hoy
+    ["Shakira", "Suerte"],
+    ["Shakira", "Hips Don't Lie"],
+    ["Shakira", "Waka Waka (Esto Es África)"],
+    ["Bandana", "Maldita Noche"],
+    ["Tan Biónica", "Loca"],
+    ["Miranda!", "Ya Lo Sabía"],
+    ["Los Palmeras", "Olvídala"],
+    ["Ráfaga", "La Luna y Tú"],
+    ["Yerba Brava", "La Cumbia de los Trapos"],
+    ["Daddy Yankee", "Lo Que Pasó, Pasó"],
+    ["Wisin & Yandel", "Algo Me Gusta de Ti"],
+    ["Calle 13", "Atrévete-Te-Te"],
+    ["Juanes", "Me Enamora"],
+    ["Carlos Vives", "Fruta Fresca"],
+    ["Marc Anthony", "Tu Amor Me Hace Bien"],
+    ["La K'onga", "Universo Paralelo"],
+    ["Luck Ra & BM", "La Morocha"],
+    ["Big One, FMK & Ke Personajes", "Un Finde"],
+    ["Lali", "N5"],
+    ["Tini", "La Triple T"],
+    ["Emilia & Ludmilla", "No_Se_Ve.mp3"],
+    ["Karol G", "Si Antes Te Hubiera Conocido"],
+    ["Farruko", "Pepas"],
+    ["Rauw Alejandro", "Todo de Ti"],
+    ["Luck Ra, La K'onga & Ke Personajes", "Ya No Vuelvas"],
+    ["Valentino Merlo & The La Planta", "Hoy"],
+    ["La T y La M", "Pa' la Selección"],
+    // Clásicos internacionales
+    ["ABBA", "Dancing Queen"],
+    ["Bee Gees", "Stayin' Alive"],
+    ["Village People", "Y.M.C.A."],
+    ["Gloria Gaynor", "I Will Survive"],
+    ["Boney M.", "Daddy Cool"],
+    ["Earth, Wind & Fire", "September"],
+    ["Kool & The Gang", "Celebration"],
+    ["Donna Summer", "Hot Stuff"],
+    ["Queen", "Don't Stop Me Now"],
+    ["Michael Jackson", "Billie Jean"],
+    ["Cyndi Lauper", "Girls Just Want to Have Fun"],
+    ["Wham!", "Wake Me Up Before You Go-Go"],
+    ["Irene Cara", "Flashdance, What a Feeling"],
+    ["Whitney Houston", "I Wanna Dance with Somebody"],
+    ["Madonna", "La Isla Bonita"],
+    ["Europe", "The Final Countdown"],
+    ["a-ha", "Take On Me"],
+    ["Bon Jovi", "Livin' on a Prayer"],
+    ["Corona", "The Rhythm of the Night"],
+    ["Haddaway", "What Is Love"],
+    ["Gala", "Freed from Desire"],
+    ["Spice Girls", "Wannabe"],
+    ["Black Eyed Peas", "I Gotta Feeling"],
+    ["Mark Ronson & Bruno Mars", "Uptown Funk"],
+    ["Technotronic", "Pump Up the Jam"],
+    ["Rick Astley", "Never Gonna Give You Up"],
+    ["John Travolta & Olivia Newton-John", "You're the One That I Want"],
   ],
 };
 </script>
 <style>
 :root {
-  --manteca: #F5E8B4;
-  --rosa: #F6B0CC;
-  --naranja: #F98935;
-  --fucsia: #E22589;
-  --bg: var(--manteca);
-  --panel: #FFFAEB;
-  --line: #EAD79C;
-  --ink: #3B1730;
-  --dim: #87606F;
-  --bad: #C2213B;
-  --f-display: 'Fredoka', ui-rounded, -apple-system, 'Segoe UI', sans-serif;
+  /* botella de champagne: verde vidrio, dorado, espuma; el coral queda para los avisos */
+  --botella: #0F4037;
+  --botella-osc: #08261F;
+  --dorado: #F4CE5E;
+  --espuma: #FFF8E3;
+  --coral: #FF7A59;
+  --ink: #08261F;
+  --dim: #48605A;
+  --sobre: #FFF8E3;      /* texto sobre el verde */
+  --sobre-dim: #BFD8CF;
+  --line: #D9CDA6;
+  --bad: #B3261E;
+  --f: 'Archivo', -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--ink); }
+html, body { margin: 0; background: var(--botella); color: var(--sobre); }
 body {
-  font: 16px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font: 17px/1.4 var(--f);
   padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left));
   -webkit-tap-highlight-color: transparent;
 }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
-button:disabled { opacity: .4; cursor: default; }
-input { font: inherit; color: var(--ink); }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+input { font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--dim); border-radius: 8px; padding: 10px; }
 .dim { color: var(--dim); }
+.pie { text-align: center; color: var(--sobre-dim); }
 
 /* ---------- cabecera ---------- */
 .top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 0; }
-.brand { display: flex; gap: 12px; align-items: center; }
-.avatar { width: 60px; height: 60px; border-radius: 50%; background: var(--rosa); border: 3px solid var(--fucsia); object-fit: cover; object-position: 50% 20%; }
-.brand h1 { margin: 0; font: 700 28px/1 var(--f-display); color: var(--fucsia); }
-.brand .sub { color: var(--naranja); font: 600 16px var(--f-display); margin-top: 2px; }
-.top-der { display: flex; gap: 8px; align-items: center; }
+.brand h1 { margin: 0; font: 800 28px/1 var(--f); font-stretch: 112%; color: var(--dorado); }
+.brand .sub { font-weight: 500; font-size: 16px; margin-top: 4px; }
+.top-der { display: flex; gap: 6px; align-items: center; }
 :root:fullscreen .top { padding-left: 80px; }
 :root:-webkit-full-screen .top { padding-left: 80px; }
-.btn.pantalla { width: 50px; height: 50px; padding: 0; flex: none; background: var(--panel); border-color: var(--line); color: var(--ink); }
+.btn.pantalla { width: 46px; height: 46px; padding: 0; flex: none; }
 .btn.pantalla .ico { width: 20px; height: 20px; }
-.tabs { display: flex; gap: 4px; background: var(--panel); border: 2px solid var(--line); padding: 4px; border-radius: 14px; flex-wrap: wrap; }
-.tabs button { border: 0; background: none; padding: 10px 16px; border-radius: 10px; color: var(--dim); font-weight: 600; }
-.tabs button.on { background: var(--ink); color: var(--manteca); }
+.tabs { display: flex; flex-wrap: wrap; }
+.tabs button { border: 0; background: none; padding: 12px 14px; border-radius: 8px; font-weight: 600; }
+.tabs button.on { background: var(--espuma); color: var(--ink); }
 
-.pills { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-.pill { flex: 1 1 160px; border: 2px solid var(--line); background: var(--panel); padding: 10px 14px; border-radius: 14px; text-align: left; font: 600 17px var(--f-display); }
-.pill small { display: block; font: 400 13px -apple-system, "Segoe UI", sans-serif; color: var(--dim); }
-.pill.on { border-color: var(--fucsia); background: #fff; }
-.pill.fin small { color: var(--fucsia); font-weight: 600; }
+@media (max-width: 500px) { .tabs button { padding: 10px 8px; font-size: 16px; } .pill { padding: 10px; } }
+
+.pills { display: flex; margin-bottom: 14px; background: var(--botella-osc); border-radius: 12px; overflow: hidden; }
+.pill { flex: 1 1 0; min-width: 0; border: 0; background: none; padding: 10px 14px; text-align: left; font-weight: 700; font-size: 18px; }
+.pill small { display: block; font-weight: 400; font-size: 14px; color: var(--sobre-dim); }
+.pill.on { background: var(--dorado); color: var(--ink); }
+.pill.on small { color: var(--ink); }
 
 /* ---------- paneles y botones ---------- */
-.panel { background: var(--panel); border: 2px solid var(--line); border-radius: 18px; padding: 16px 18px; margin-bottom: 14px; }
-.panel h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); }
-.btn { border: 2px solid transparent; border-radius: 14px; padding: 12px 18px; background: var(--manteca); color: var(--ink); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
-.btn:active:not(:disabled) { transform: translateY(2px); }
-.btn.big { font: 600 24px var(--f-display); padding: 16px 28px; background: var(--fucsia); color: #fff; flex: 1 1 220px; }
-.btn.spot { background: var(--ink); color: var(--manteca); font-size: 18px; padding: 18px 22px; }
-.btn.ghost { background: none; border-color: var(--line); color: var(--dim); }
+.panel { background: var(--espuma); color: var(--ink); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
+.panel h3 { margin: 0 0 10px; font-size: 18px; font-weight: 700; }
+.btn { border: 1px solid transparent; border-radius: 10px; padding: 12px 18px; background: var(--dorado); color: var(--ink); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
+.btn:active:not(:disabled) { filter: brightness(.92); }
+.btn.big { font-size: 24px; font-weight: 800; padding: 16px 24px; flex: 1 1 220px; }
+.btn.spot { background: var(--espuma); font-size: 18px; padding: 18px 22px; }
+.btn.ghost { background: none; border-color: currentColor; color: inherit; }
 .btn.danger { background: none; border-color: var(--bad); color: var(--bad); }
-.btn.okb { background: var(--naranja); color: #fff; }
+.btn.okb { background: var(--botella); color: #fff; }
 
 /* ---------- juego ---------- */
 .juego { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 @media (max-width: 820px) { .juego, .validar { grid-template-columns: 1fr !important; } }
-.now { position: relative; overflow: hidden; padding: 24px; }
-.now .flor { position: absolute; right: -18px; top: -18px; width: 110px; opacity: .9; }
-.now .flor + .flor { right: 70px; top: -26px; width: 64px; }
-.now .turno { color: var(--naranja); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; font-size: 14px; }
-.now .turno span { color: var(--dim); font-weight: 400; }
-.now .titulo { font: 700 clamp(30px, 4.6vw, 50px)/1.05 var(--f-display); margin: 8px 0 4px; padding-right: 90px; }
-.now .titulo.dim { color: var(--dim); }
-.now .artista { font-size: 20px; color: var(--dim); }
-.acciones { display: flex; gap: 10px; margin-top: 20px; }
+.panel.now { position: relative; overflow: hidden; padding: 22px; min-height: 310px; background: var(--botella-osc); color: var(--sobre); display: flex; flex-direction: column; }
+.now .arte { position: absolute; right: 4px; top: 4px; width: 40%; max-width: 205px; aspect-ratio: 1; }
+.now .turno { color: var(--dorado); font-weight: 600; font-size: 18px; max-width: 58%; }
+.now .turno span { color: var(--sobre-dim); font-weight: 400; }
+.now .titulo { font: 800 clamp(30px, 4.6vw, 50px)/1.05 var(--f); margin: 10px 0 6px; max-width: 60%; overflow-wrap: break-word; text-wrap: balance; }
+.now .titulo.largo { font-size: clamp(26px, 3.6vw, 38px); }
+.now .artista { font-size: 21px; color: var(--sobre-dim); max-width: 60%; }
+.acciones { position: relative; display: flex; gap: 10px; margin-top: auto; padding-top: 22px; }
 .acciones .btn.big { flex: 1 1 auto; min-width: 0; }
 .btn.cuadrado { width: 64px; flex: none; padding: 0; }
 .btn.cuadrado .ico { width: 24px; height: 24px; }
 .ico { width: 1em; height: 1em; flex: none; }
-.sp-error { color: var(--bad); font-size: 14px; margin: 10px 0 0; }
+.sp-error { color: var(--coral); font-size: 15px; margin: 10px 0 0; }
 .keypad .ico { width: 30px; height: 22px; vertical-align: middle; }
 .hist .mini .ico { width: 18px; height: 18px; }
 .premio .x .ico { width: 14px; height: 14px; }
 
-.banner { border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; }
-.banner.idle { background: var(--panel); border: 2px solid var(--line); color: var(--dim); font-weight: 400; }
-.banner.alert { background: var(--naranja); color: #fff; animation: pulso 1.2s ease-in-out 3; }
-.banner.pend { background: var(--rosa); color: var(--ink); }
-.banner.win { background: var(--fucsia); color: #fff; font-size: 18px; }
-.banner.win .btn { background: var(--manteca); }
-.banner b { margin-right: 6px; }
-.chip { border: 0; border-radius: 999px; padding: 8px 14px; background: #fff; color: var(--ink); font-weight: 700; }
-.nota { color: var(--dim); font-size: 14px; margin: 0 0 10px 4px; }
-@keyframes pulso { 50% { transform: scale(1.02); } }
+.banner { border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
+.banner.idle { padding: 2px 4px 8px; color: var(--sobre-dim); font-weight: 400; }
+.banner.alert { background: var(--coral); font-size: 19px; }
+.banner.pend { background: #FFD9CC; }
+.banner.win { background: var(--dorado); font-size: 19px; }
+.banner.win .btn { background: var(--botella); color: #fff; }
+.banner b { margin-right: 4px; }
+.chip { border: 0; border-radius: 8px; padding: 10px 14px; background: #fff; color: var(--ink); font-weight: 700; }
+.nota { color: var(--sobre-dim); font-size: 15px; margin: 0 0 12px 4px; }
 
-.premio { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 0; border-top: 2px solid var(--line); }
+.premio { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; padding: 10px 0; border-top: 1px solid var(--line); }
 .premio:first-of-type { border-top: 0; }
-.premio > span:first-child { width: 64px; flex: none; color: var(--dim); }
-.premio em { color: var(--dim); font-style: normal; }
-.premio.ok b { color: var(--fucsia); font-size: 18px; }
-.premio small { color: var(--dim); white-space: nowrap; }
-.premio .x { margin-left: auto; border: 0; background: none; color: var(--dim); padding: 4px 8px; }
-.tag { white-space: nowrap; flex: none; background: var(--naranja); color: #fff; border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 14px; }
-.chip-r { white-space: nowrap; flex: none; border: 0; border-radius: 999px; padding: 6px 12px; background: var(--fucsia); color: #fff; font-weight: 700; font-size: 14px; }
-.libres { color: var(--dim); font-size: 13px; border-top: 2px solid var(--line); padding-top: 10px; margin-top: 4px; }
+.premio > span:first-child { color: var(--dim); }
+.premio .tag, .premio .chip-r { grid-area: 2 / 2; justify-self: start; }
+.premio em { color: var(--dim); font-style: normal; font-size: 15px; }
+.premio.ok b { font-size: 18px; font-weight: 800; }
+.premio small { grid-area: 2 / 1; color: var(--dim); font-size: 14px; white-space: nowrap; }
+.premio .x { grid-area: 1 / 3; border: 0; background: none; color: var(--dim); padding: 8px; }
+.tag { white-space: nowrap; flex: none; background: var(--dorado); color: var(--ink); border-radius: 6px; padding: 3px 8px; font-weight: 700; font-size: 15px; }
+.chip-r { white-space: nowrap; flex: none; border: 0; border-radius: 8px; padding: 8px 12px; background: var(--coral); color: var(--ink); font-weight: 700; font-size: 15px; }
+.libres { color: var(--dim); font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
 
 .rapido { display: flex; gap: 8px; }
-.rapido input { flex: 1; min-width: 0; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 12px; font-size: 20px; }
+.rapido input { flex: 1; min-width: 0; padding: 12px; font-size: 20px; }
 
 .hist ol { list-style: none; padding: 0; margin: 0; max-height: 46vh; overflow: auto; }
-.hist li { display: grid; grid-template-columns: 38px minmax(0,1fr) auto; column-gap: 10px; padding: 8px 0; border-top: 2px solid var(--line); align-items: center; }
+.hist li { display: grid; grid-template-columns: 34px minmax(0,1fr) auto; column-gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
 .hist li:first-child { border-top: 0; }
-.hist .n { grid-row: span 2; color: var(--naranja); font: 700 18px var(--f-display); text-align: right; }
+.hist .n { grid-row: span 2; font-weight: 700; font-size: 18px; text-align: right; font-variant-numeric: tabular-nums; }
 .hist .t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hist .a { color: var(--dim); font-size: 14px; grid-column: 2; }
-.hist .mini { grid-row: 1 / span 2; grid-column: 3; color: var(--fucsia); text-decoration: none; font-size: 20px; padding: 4px 8px; }
+.hist .a { color: var(--dim); font-size: 15px; grid-column: 2; }
+.hist .mini { grid-row: 1 / span 2; grid-column: 3; color: var(--botella); text-decoration: none; font-size: 20px; padding: 10px; }
 
 /* ---------- validar ---------- */
 .validar { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; align-items: start; }
-.display { font: 700 48px var(--f-display); text-align: center; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 6px; margin-bottom: 12px; min-height: 76px; }
+.display { font-size: 48px; font-weight: 800; text-align: center; background: #fff; border-radius: 10px; padding: 4px; margin-bottom: 12px; min-height: 76px; }
 .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.keypad button { border: 2px solid var(--line); border-radius: 14px; background: #fff; font: 600 26px var(--f-display); padding: 14px 0; }
-.keypad button.ok { background: var(--fucsia); border-color: var(--fucsia); color: #fff; }
-.veredicto { font-size: 20px; font-weight: 700; }
-.veredicto.si { background: var(--fucsia); border-color: var(--fucsia); color: #fff; }
-.veredicto.no { background: #fff; border-color: var(--bad); color: var(--bad); }
-.veredicto.warn { background: var(--rosa); border-color: var(--rosa); color: var(--ink); }
-.veredicto small { display: block; font-size: 15px; font-weight: 400; opacity: .9; margin-top: 4px; }
+.keypad button { border: 0; border-radius: 10px; background: #EFE3BC; font-weight: 700; font-size: 26px; padding: 15px 0; }
+.keypad button.ok { background: var(--botella); color: #fff; }
+.veredicto { font-size: 22px; font-weight: 700; }
+.veredicto.si { background: var(--dorado); }
+.veredicto.no { background: #fff; color: var(--bad); }
+.veredicto.warn { background: var(--coral); }
+.veredicto small { display: block; font-size: 16px; font-weight: 400; margin-top: 4px; }
 .reg { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+.reg > .dim { color: inherit; }
+main > .validar .reg .btn { background: var(--coral); color: var(--ink); font-size: 19px; }
 .cv-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
-.cv-head b { font: 700 24px var(--f-display); color: var(--fucsia); }
-.cv { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 6px; }
-.cv .cell { position: relative; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 12px 6px 8px; min-height: 72px; display: flex; flex-direction: column; justify-content: center; text-align: center; overflow-wrap: anywhere; }
-.cv .cell b { font-size: 13px; line-height: 1.15; }
-.cv .cell i { font-size: 11px; color: var(--dim); font-style: normal; margin-top: 3px; }
-.cv .cell.on { background: var(--fucsia); border-color: var(--fucsia); color: #fff; }
-.cv .cell.on i { color: rgba(255,255,255,.85); }
-.cv .cell.row-ok { border: 3px solid var(--naranja); }
-.cv .cell .k { position: absolute; top: 3px; right: 6px; font-size: 11px; font-weight: 700; opacity: .85; }
+.cv-head b { font-weight: 800; font-size: 24px; }
+.cv { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 1px; background: var(--ink); border: 1px solid var(--ink); }
+.cv .cell { position: relative; background: #fff; padding: 16px 4px 6px; min-height: 84px; display: flex; flex-direction: column; justify-content: center; text-align: center; overflow-wrap: anywhere; }
+.cv .cell b { font-size: 15px; line-height: 1.12; font-stretch: 82%; }
+.cv .cell i { font-size: 13px; line-height: 1.15; font-stretch: 78%; color: var(--dim); font-style: normal; margin-top: 3px; }
+.cv .cell.on { background: var(--botella); color: #fff; }
+.cv .cell.on i { color: var(--sobre-dim); }
+.cv .cell.row-ok { background: var(--dorado); color: var(--ink); }
+.cv .cell.row-ok i { color: var(--ink); }
+.cv .cell .k { position: absolute; top: 2px; right: 5px; font-size: 13px; font-weight: 600; }
 
 /* ---------- ajustes ---------- */
 .form-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
-.form-row input[type=number] { width: 110px; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 10px; }
-.form-row input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--fucsia); }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-.stat { background: var(--manteca); border-radius: 12px; padding: 12px; }
-.stat b { display: block; font: 700 28px var(--f-display); color: var(--fucsia); }
-.stat span { color: var(--dim); font-size: 14px; }
-details summary { cursor: pointer; color: var(--dim); padding: 4px 0; }
-.sp-estado a { color: var(--fucsia); font-weight: 600; }
-.sp-estado { color: var(--dim); min-height: 1.3em; }
+.form-row input[type=number] { width: 110px; }
+.form-row input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--botella); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.stat b { display: block; font-weight: 800; font-size: 36px; line-height: 1.1; }
+.stat span { color: var(--dim); font-size: 15px; }
+details summary { cursor: pointer; padding: 8px 0; font-weight: 600; }
+.sp-estado { color: var(--dim); }
+.sp-estado:empty { display: none; }
+.panel > :last-child, .panel > form > :last-child { margin-bottom: 0; }
 .pasos li { margin: 6px 0; }
-code { background: #fff; border: 1px solid var(--line); padding: 2px 6px; border-radius: 6px; word-break: break-all; font-size: 14px; }
-.sp-lista { font-size: 14px; }
+code { background: #fff; padding: 2px 6px; border-radius: 4px; word-break: break-all; font-size: 15px; }
 .sp-lista li.dudosa { color: var(--bad); }
 .hist button.mini { border: 0; background: none; }
-details ol { columns: 2 260px; font-size: 14px; color: var(--dim); }
+details ol { columns: 2 260px; font-size: 15px; }
+details ol li { break-inside: avoid; }
 
 /* ---------- ruleta de premios ---------- */
-#modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; overflow: hidden; background: rgba(59, 23, 48, .78);
+#modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; overflow: hidden; background: rgba(8, 38, 31, .88);
   touch-action: none; overscroll-behavior: contain; -webkit-user-select: none; user-select: none; }
 .r-wheel { cursor: grab; }
 #modal[hidden] { display: none; }
-.r-box { position: relative; z-index: 1; background: var(--panel); border: 3px solid var(--ink); border-radius: 24px; padding: 22px; width: min(560px, 100%); text-align: center; }
-.r-tit { font: 700 24px var(--f-display); margin-bottom: 14px; color: var(--fucsia); }
+.r-box { position: relative; z-index: 1; background: var(--espuma); color: var(--ink); border-radius: 16px; padding: 22px; width: min(560px, 100%); text-align: center; }
+.r-tit { font-weight: 800; font-size: 26px; margin-bottom: 18px; }
 .r-unico { color: var(--dim); font-size: 18px; margin: 20px 0 8px; }
-.r-memoji { width: 140px; display: block; margin: 0 auto; }
+.r-arte { width: 200px; display: block; margin: 0 auto; border-radius: 12px; }
 .r-wheel { position: relative; width: min(440px, 78vw, 56vh); aspect-ratio: 1; margin: 0 auto 14px; }
 .r-wheel svg { width: 100%; height: 100%; display: block; }
 .r-ptr { position: absolute; top: -10px; left: 50%; z-index: 2; width: 0; height: 0; transform: translateX(-50%); transform-origin: 50% 0;
-  border-left: 18px solid transparent; border-right: 18px solid transparent; border-top: 38px solid var(--ink); }
-.r-num { font: 700 30px var(--f-display); text-anchor: middle; dominant-baseline: central; }
+  border-left: 18px solid transparent; border-right: 18px solid transparent; border-top: 38px solid var(--bad); }
+.r-num { font: 800 32px var(--f); text-anchor: middle; dominant-baseline: central; }
 .r-wheel path.win { stroke-width: 6; }
-.r-res { font-size: 17px; color: var(--dim); min-height: 30px; margin-bottom: 14px; }
-.r-res.show { font: 700 44px var(--f-display); color: var(--fucsia); animation: pop .5s ease-out; }
+.r-res { font-size: 18px; color: var(--dim); min-height: 30px; margin-bottom: 14px; }
+.r-res.show { font-weight: 800; font-size: 44px; line-height: 1.1; color: var(--ink); }
 .r-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-.conf { position: fixed; top: -16px; width: 10px; height: 16px; border-radius: 2px; pointer-events: none; z-index: 2; animation: caer linear forwards; }
+.conf { position: fixed; top: -16px; width: 10px; height: 16px; pointer-events: none; z-index: 2; animation: caer linear forwards; }
 @keyframes caer { to { transform: translate(var(--x), 108vh) rotate(var(--r)); } }
-@keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
 
 /* ---------- cartones (impresión) ---------- */
-.controles .fila-ctrl { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-.controles .btn.ghost.on { background: var(--fucsia); border-color: var(--fucsia); color: #fff; }
-.controles input { width: 90px; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 10px; }
+.controles .fila-ctrl { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.controles .btn.ghost.on { background: var(--dorado); }
+.controles input { width: 90px; }
 .hojas-wrap { overflow-x: auto; padding-bottom: 20px; }
-.hoja { width: 194mm; height: 280mm; margin: 0 auto 24px; background: #fff; display: flex; flex-direction: column; justify-content: space-between;
-  box-shadow: 0 0 0 8mm #fff; color: var(--ink); }
-.corte { border-top: 0.3mm dashed #c9b98a; }
-.cp { height: 136mm; border: 0.8mm solid var(--fucsia); border-radius: 5mm; display: flex; overflow: hidden; background: #fff;
+.hoja { width: 194mm; height: 280mm; margin: 8mm auto 24mm; background: #fff; display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: 0 0 0 8mm #fff; color: #000; }
+.corte { border-top: 0.3mm dashed #888; }
+/* Todo el texto del cartón es oscuro: se lee aunque la impresora no saque los fondos. */
+.cp { height: 136mm; border: 0.6mm solid var(--ink); border-radius: 2.5mm; display: flex; flex-direction: column; overflow: hidden; background: #fff;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
-.cp-side { position: relative; width: 42mm; flex: none; background: var(--manteca); border-right: 0.5mm solid var(--fucsia);
-  display: flex; flex-direction: column; align-items: center; text-align: center; padding: 4mm 2.5mm 0; }
-.cp-side .flor { position: absolute; }
-.cp-side .f1 { width: 11mm; top: 1.5mm; right: 1.5mm; }
-.cp-side .f2 { width: 7mm; top: 21mm; left: 2mm; }
-.cp-memoji { width: 21mm; height: 21mm; object-fit: contain; }
-.cp-titulo { font: 700 16pt/0.95 var(--f-display); color: var(--fucsia); margin-top: 1mm; }
-.cp-sub { font: 600 9pt var(--f-display); color: var(--naranja); margin-top: 1mm; }
-.cp-num { margin-top: 3mm; }
-.cp-num span { display: block; font-size: 7pt; text-transform: uppercase; letter-spacing: .1em; color: var(--dim); }
-.cp-num b { display: inline-block; font: 700 22pt/1 var(--f-display); color: #fff; background: var(--fucsia); border-radius: 2.5mm; padding: 1mm 3mm; margin-top: 0.8mm; }
-.cp-foto { width: 39mm; margin-top: auto; display: block; }
-.cp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 3mm 3mm 2mm; gap: 1.6mm; }
-.cp-grid { flex: 1; min-height: 0; display: grid; gap: 1.2mm; }
-.cp-cell { border: 0.4mm solid var(--rosa); border-radius: 2mm; padding: 0.8mm 1mm; display: flex; flex-direction: column; justify-content: center; text-align: center; overflow: hidden; min-height: 0; }
-.cp-cell b { font-size: 9pt; line-height: 1.1; }
-.cp-cell.l b { font-size: 8pt; }
-.cp-cell.xl b { font-size: 7pt; }
-.cp-cell i { font-style: normal; font-size: 6.3pt; color: var(--dim); margin-top: 0.6mm; line-height: 1.05; }
-.cp-foot { display: flex; justify-content: space-between; font-size: 6.8pt; color: var(--dim); }
+.cp-head { height: 19mm; flex: none; display: flex; align-items: center; background: var(--dorado); border-bottom: 0.6mm solid var(--ink); color: var(--ink); }
+.cp-head .arte { height: 100%; width: 34mm; flex: none; }
+.cp-tit { flex: 1; min-width: 0; padding-left: 4mm; }
+.cp-tit b { display: block; font: 800 22pt/1 var(--f); font-stretch: 112%; }
+.cp-tit span { font-weight: 600; font-size: 11.5pt; }
+.cp-part { font-weight: 700; font-size: 14pt; padding-right: 4mm; }
+.cp-num { align-self: stretch; min-width: 27mm; padding: 0 3mm; background: #fff; border-left: 0.6mm solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.cp-num span { font-size: 9pt; font-weight: 600; line-height: 1; }
+.cp-num b { font: 800 29pt/1 var(--f); }
+.cp-grid { flex: 1; min-height: 0; display: grid; }
+.cp-cell { border-right: 0.3mm solid var(--ink); border-bottom: 0.3mm solid var(--ink); padding: 0.6mm 1mm; display: flex; flex-direction: column; justify-content: center; text-align: center; overflow: hidden; min-width: 0; min-height: 0; }
+.cp-cell.fin { border-right: 0; }
+.cp-cell b { font-weight: 700; font-size: 17pt; line-height: 1.02; font-stretch: 84%; color: #000; text-wrap: balance; }
+.cp-cell.m b { font-size: 15.5pt; }
+.cp-cell.l b { font-size: 14pt; font-stretch: 78%; }
+.cp-cell.xl b { font-size: 12.5pt; font-stretch: 74%; }
+.cp-cell i { font-style: normal; font-weight: 500; font-size: 10.5pt; font-stretch: 80%; color: #000; margin-top: 0.7mm; line-height: 1; }
+.cp-cell.al i { font-size: 9.5pt; font-stretch: 72%; }
+.cp-foot { flex: none; display: flex; justify-content: space-between; font-size: 8pt; line-height: 1; color: #000; padding: 1.2mm 3mm; }
 
 @page { size: A4 portrait; margin: 8mm; }
 @media print {
@@ -437,8 +509,8 @@ const LINEAS = (() => {
   if (CONFIG.lineas.horizontales) for (let f = 0; f < F; f++) L.push({ nombre: `fila ${f + 1}`, celdas: rango(C).map(c => at(f, c)) });
   if (CONFIG.lineas.verticales) for (let c = 0; c < C; c++) L.push({ nombre: `columna ${c + 1}`, celdas: rango(F).map(f => at(f, c)) });
   if (CONFIG.lineas.diagonales && F === C) {
-    L.push({ nombre: 'diagonal ↘', celdas: rango(F).map(i => at(i, i)) });
-    L.push({ nombre: 'diagonal ↙', celdas: rango(F).map(i => at(i, C - 1 - i)) });
+    L.push({ nombre: 'diagonal que baja', celdas: rango(F).map(i => at(i, i)) });
+    L.push({ nombre: 'diagonal que sube', celdas: rango(F).map(i => at(i, C - 1 - i)) });
   }
   return L;
 })();
@@ -654,13 +726,15 @@ async function spBuscar(s) {
   }
   return null;
 }
+const VERSIONES = /\b(en vivo|vivo|live|unplugged|acoustic|acustico|acustica|karaoke|instrumental|remix|cover|tribute|sped up|slowed)\b/;
 // De los resultados de Spotify, el que mejor coincide en título y artista (a igualdad, el que Spotify puso primero).
 function spMejor(s, items) {
   const a = normal(s.titulo), art = normal(spArtista(s));
   const puntos = t => {
     const b = normal(t.name), artistas = normal(t.artists.map(x => x.name).join(' '));
     const titulo = b === a ? 4 : b.startsWith(a) || a.startsWith(b) ? 3 : b.includes(a) || a.includes(b) ? 2 : 0;
-    return titulo + (artistas.includes(art) ? 2 : 0);
+    const otraVersion = VERSIONES.test(b) && !VERSIONES.test(a) ? 1.5 : 0; // antes el original que un vivo o un remix
+    return titulo + (artistas.includes(art) ? 2 : 0) - otraVersion;
   };
   return items.map((t, i) => ({ t, i, p: puntos(t) })).sort((x, y) => y.p - x.p || x.i - y.i)[0]?.t;
 }
@@ -790,10 +864,10 @@ function spotifyPanelHTML() {
     return `<p>Si conectás Spotify, la app hace sonar cada canción en el Spotify del iPad sin salir de acá. <b>Para eso hace falta Spotify Premium</b>; sin Premium igual sirve para que el botón abra cada canción directo en vez de buscarla.</p>
       <ol class="pasos">
         <li>Entrá a <b>developer.spotify.com/dashboard</b> con tu cuenta de Spotify y tocá <b>Create app</b>.</li>
-        <li>Nombre y descripción: lo que quieras (por ejemplo "Bingo Aneley").</li>
+        <li>Nombre y descripción: lo que quieras (por ejemplo "Bingo Musical").</li>
         <li>En <b>Redirect URIs</b> pegá exactamente esto y tocá <b>Add</b>: <code>${esc(SP_REDIRECT)}</code></li>
         <li>En las APIs marcá <b>Web API</b>, aceptá los términos y guardá.</li>
-        <li>Si la app la creó otra cuenta: en el dashboard, <b>User Management</b> → agregá nombre y email de la cuenta Premium que va a reproducir.</li>
+        <li>Si la app la creó otra cuenta: en el dashboard entrá a <b>User Management</b> y agregá nombre y email de la cuenta Premium que va a reproducir.</li>
         <li>Copiá el <b>Client ID</b> de la app${CONFIG.spotifyClientId ? '' : ' y pegalo acá'}.</li>
         <li>Al conectar, entrá con la <b>cuenta que tiene abierta el Spotify del iPad</b> (si aparece otra, tocá «¿No sos vos?»).</li>
       </ol>
@@ -804,7 +878,7 @@ function spotifyPanelHTML() {
   const filas = SONGS.map(s => ({ s, r: s.spotify ? { id: s.spotify } : sp.ids?.[spClave(s)] }));
   const buscadas = filas.filter(x => x.r).length;
   const dudosas = filas.filter(x => x.r && spDudosa(x.s, x.r));
-  const fila = ({ s, r }) => `<li class="${spDudosa(s, r) ? 'dudosa' : ''}">${esc(s.titulo)} — ${esc(s.artista)} <span class="dim">→ ${r ? r.nombre ? `${esc(r.nombre)} — ${esc(r.artistas)}` : 'id fijo' : 'sin buscar'}</span></li>`;
+  const fila = ({ s, r }) => `<li class="${spDudosa(s, r) ? 'dudosa' : ''}"><b>${esc(s.titulo)}</b>, ${esc(s.artista)}. <span class="dim">${r ? r.nombre ? `En Spotify: ${esc(r.nombre)}, ${esc(r.artistas)}` : 'Id fijo' : 'Sin buscar'}</span></li>`;
   return `<p><b>Conectado</b>${sp.sinPremium ? ' (sin Premium: los botones abren la canción directo en Spotify)' : ''}.
       <span class="dim">Permisos: ${esc(sp.scope || 'sin datos (reconectá para verlos)')}</span></p>
     ${sp.sinPremium ? '' : `<div class="form-row"><label><input id="sp-autoplay" type="checkbox" ${sp.autoplay !== false ? 'checked' : ''}> Que suene sola al sacar cada canción</label></div>
@@ -819,17 +893,29 @@ function spotifyPanelHTML() {
       <details><summary>Ver todas</summary><ol class="sp-lista">${filas.map(fila).join('')}</ol></details>` : ''}`;
 }
 
-// Flor plana de 5 pétalos (como las de la torta de referencia)
-const flor = (petalo, centro, cls = '') => `<svg class="flor ${cls}" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="${petalo}">${
-  [0, 72, 144, 216, 288].map(a => `<ellipse rx="17" ry="27" cy="-23" transform="rotate(${a})"/>`).join('')}</g><circle r="12" fill="${centro}"/></svg>`;
+// Dos copas que brindan bajo los fuegos artificiales. vb recorta la misma escena para la pantalla, el cartón y la ruleta.
+const fuego = (x, y, r, color, n = 12) => `<g transform="translate(${x} ${y})" stroke="${color}" fill="${color}" stroke-width="${r / 13}" stroke-linecap="round">${
+  Array.from({ length: n }, (_, i) => { const l = i % 2 ? r * 0.72 : r;
+    return `<g transform="rotate(${i * 360 / n})"><path d="M0 ${-r * 0.3}V${-l * 0.8}"/><circle cy="${-l}" r="${r / 18}" stroke="none"/></g>`; }).join('')}</g>`;
+const copa = giro => `<g transform="translate(${giro > 0 ? -13 : 13} 0) rotate(${giro})">
+  <path fill="#FFF8E3" d="M-1.6 58h3.2v32q1 4 11 6v2h-25.2v-2q10-2 11-6z"/>
+  <path fill="#3E7A6D" d="M-13 0-11.5 34Q-10 58 0 60 10 58 11.5 34L13 0z"/>
+  <path fill="#F4CE5E" d="M-12.4 13-11.5 34Q-10 58 0 60 10 58 11.5 34L12.4 13z"/>
+  <path fill="#FFF8E3" d="M-12.6 9h25.2l-.3 6h-24.6z"/>
+  <path fill="none" stroke="#FFF8E3" stroke-width="2" stroke-linecap="round" d="M-8.5 20-7.8 36"/>
+  <g fill="#FFF8E3"><circle cx="3" cy="24" r="1.5"/><circle cx="-1" cy="34" r="1.2"/><circle cx="4" cy="42" r="1.3"/><circle cx="1" cy="51" r="1"/></g></g>`;
+const arte = (vb, cls = 'arte') => `<svg class="${cls}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="400" height="400" fill="#08261F"/>${
+  fuego(-66, -8, 34, '#FF7A59')}${fuego(64, -20, 40, '#F4CE5E')}${fuego(4, -62, 36, '#FFF8E3')}${fuego(82, 52, 22, '#FF7A59', 10)}${fuego(-80, 58, 20, '#F4CE5E', 10)}${
+  copa(14)}${copa(-14)}</svg>`;
+const ARTE_CARTON = arte('-95 -10 190 110'), ARTE_JUEGO = arte('-108 -104 216 216'), ARTE_PREMIO = arte('-90 -60 180 165', 'r-arte');
 
 /* ---------- vistas ---------- */
 function render() {
   const v = ui.vista;
-  const tabs = [['juego', 'Juego'], ['validar', 'Validar cartón'], ['cartones', 'Cartones'], ['ajustes', 'Ajustes']];
+  const tabs = [['juego', 'Juego'], ['validar', 'Validar'], ['cartones', 'Cartones'], ['ajustes', 'Ajustes']];
   $('#app').innerHTML = `
     <header class="top">
-      <div class="brand"><img class="avatar" src="assets/memoji.webp" alt=""><div><h1>${esc(CONFIG.titulo)}</h1><div class="sub">${esc(CONFIG.festejado)}</div></div></div>
+      <div class="brand"><h1>${esc(CONFIG.titulo)}</h1><div class="sub">${esc(CONFIG.evento)}</div></div>
       <div class="top-der">
         <nav class="tabs">${tabs.map(([k, l]) => `<button data-act="vista" data-v="${k}" class="${v === k ? 'on' : ''}">${l}</button>`).join('')}</nav>
         ${puedeCompleta() && !enCompleta() ? `<button class="btn ghost pantalla" data-act="pantalla" aria-label="Pantalla completa">${ICO.completa}</button>` : ''}
@@ -843,7 +929,7 @@ function pillsHTML() {
   return `<div class="pills">${estado.partidas.map((g, i) => {
     const fin = g.bingos.length >= CONFIG.ganadoresBingo, [a, b] = rango(i);
     const st = fin ? 'terminada' : g.sorteadas.length ? `${g.sorteadas.length} ${g.sorteadas.length === 1 ? 'canción' : 'canciones'}` : 'sin empezar';
-    return `<button data-act="partida" data-p="${i}" class="pill ${i === estado.actual ? 'on' : ''} ${fin ? 'fin' : ''}">Partida ${i + 1}<small>${st}${ajustes.nuevos ? ` · cartones ${a}–${b}` : ''}</small></button>`;
+    return `<button data-act="partida" data-p="${i}" class="pill ${i === estado.actual ? 'on' : ''} ${fin ? 'fin' : ''}">Partida ${i + 1}<small>${st}${ajustes.nuevos ? `, cartones ${a} a ${b}` : ''}</small></button>`;
   }).join('')}</div>`;
 }
 
@@ -852,12 +938,12 @@ function vJuego() {
   const ult = g.sorteadas.length ? SONGS[g.sorteadas[g.sorteadas.length - 1]] : null;
   const quedan = POOLS[p].length - g.sorteadas.length;
   const now = ult
-    ? `<div class="turno">Canción ${r.t} <span>· quedan ${quedan}</span></div>
-       <div class="titulo">${esc(ult.titulo)}</div><div class="artista">${esc(ult.artista)}</div>`
-    : `<div class="turno">Partida ${p + 1}</div><div class="titulo dim">Lista para empezar</div><div class="artista">${POOLS[p].length} canciones en juego</div>`;
+    ? `<div class="turno">Canción ${r.t} <span>de ${POOLS[p].length}</span></div>
+       <div class="titulo ${ult.titulo.length > 24 ? 'largo' : ''}">${esc(ult.titulo)}</div><div class="artista">${esc(ult.artista)}</div>`
+    : `<div class="turno">Partida ${p + 1}</div><div class="titulo">${esc(CONFIG.saludo)}</div><div class="artista">${POOLS[p].length} canciones, ${ajustes.porPartida} cartones</div>`;
   return `<div class="juego">
     <div>
-      <div class="panel now">${flor('var(--fucsia)', 'var(--naranja)')}${flor('var(--naranja)', 'var(--fucsia)')}${now}
+      <div class="panel now">${ARTE_JUEGO}${now}
         <div class="acciones">
           <button class="btn big" data-act="sortear" ${r.terminada || !quedan ? 'disabled' : ''}>Sacar canción</button>
           ${!ult ? '' : spControl() ? spBotonHTML() : spotifyBtn(ult, 'btn spot', ICO.play + ' Spotify')}
@@ -874,7 +960,7 @@ function vJuego() {
     <aside>
       ${premiosHTML(p)}
       <div class="panel"><h3>Validar cartón</h3>
-        <form class="rapido" data-form="rapido"><input name="n" type="number" inputmode="numeric" min="1" max="${total()}" placeholder="Nº de cartón"><button class="btn okb">Validar</button></form>
+        <form class="rapido" data-form="rapido"><input name="n" type="number" inputmode="numeric" min="1" max="${total()}" placeholder="Nº" aria-label="Número de cartón"><button class="btn okb">Validar</button></form>
       </div>
       <button class="btn ghost" style="width:100%" data-act="deshacer" ${g.sorteadas.length ? '' : 'disabled'}>${ICO.deshacer} Deshacer última canción</button>
     </aside>
@@ -885,19 +971,19 @@ function bannerHTML(r, p) {
   const chips = arr => arr.map(n => `<button class="chip" data-act="ver" data-n="${n}">Cartón ${pad(n)}</button>`).join('');
   if (r.terminada) {
     const w = estado.partidas[p].bingos.map(x => pad(x.carton)).join(', ');
-    const sig = p < CONFIG.partidas - 1 ? `<button class="btn" data-act="partida" data-p="${p + 1}">Ir a la partida ${p + 2} →</button>` : '<span>¡Fin del bingo!</span>';
+    const sig = p < CONFIG.partidas - 1 ? `<button class="btn" data-act="partida" data-p="${p + 1}">Ir a la partida ${p + 2}</button>` : '<span>¡Fin del bingo!</span>';
     return `<div class="banner win"><b>¡Partida ${p + 1} terminada!</b> Bingo: cartón ${w} ${sig}</div>`;
   }
-  if (!r.t) return `<div class="banner idle">Tocá <b>Sacar canción</b> para empezar.</div>`;
+  if (!r.t) return `<div class="banner idle"><span>Tocá <b>Sacar canción</b> para empezar.</span></div>`;
   let h = '';
   if (r.nuevosBingos.length) h += `<div class="banner alert"><b>¡Hay BINGO en esta canción!</b>${chips(r.nuevosBingos)}</div>`;
   if (r.nuevasLineas.length) h += `<div class="banner alert"><b>¡Hay LÍNEA en esta canción!</b>${chips(r.nuevasLineas)}</div>`;
-  if (!h) h = `<div class="banner idle">Sin ganadores nuevos en esta canción.</div>`;
+  if (!h) h = `<div class="banner idle">Sin línea ni bingo en esta canción.</div>`;
   if (r.pendBingos.length) h += `<div class="banner pend">Bingo de canciones anteriores, sin validar: ${chips(r.pendBingos)}</div>`;
   if (r.pendLineas.length) h += `<div class="banner pend">Línea de canciones anteriores, sin validar: ${chips(r.pendLineas)}</div>`;
   if (r.nuevosBingos.length || r.pendBingos.length || r.nuevasLineas.length || r.pendLineas.length)
-    h += `<div class="nota">El juego sigue: seguí sacando canciones hasta que alguien lo cante y valides su cartón.</div>`;
-  if (!r.lineasLibres) h += `<div class="nota">Las ${CONFIG.ganadoresLinea} líneas ya tienen ganador: ahora se juega por el bingo.</div>`;
+    h += `<div class="nota">Seguí sacando canciones hasta que alguien lo cante. Después validá su cartón.</div>`;
+  if (!r.lineasLibres) h += `<div class="nota">Las ${CONFIG.ganadoresLinea} líneas ya tienen ganador. Ahora se juega por el bingo.</div>`;
   return h;
 }
 
@@ -908,12 +994,12 @@ function premiosHTML(p) {
     : libres[tipo].length ? `<button class="chip-r" data-act="ruleta" data-tipo="${tipo}" data-i="${i}">Ruleta</button>` : '';
   const row = (label, w, tipo, i) => `<div class="premio ${w ? 'ok' : ''}"><span>${label}</span>${w
     ? `<b>Cartón ${pad(w.carton)}</b>${premio(w, tipo, i)}<small>canción ${w.turno}</small><button class="x" data-act="quitar" data-tipo="${tipo}" data-i="${i}" aria-label="Quitar ganador">${ICO.cerrar}</button>`
-    : '<em>—</em>'}</div>`;
+    : '<em>sin ganador</em>'}</div>`;
   let h = '';
   for (let i = 0; i < Math.max(CONFIG.ganadoresLinea, g.lineas.length); i++) h += row(`Línea ${i + 1}`, g.lineas[i], 'lineas', i);
   for (let i = 0; i < Math.max(CONFIG.ganadoresBingo, g.bingos.length); i++) h += row(CONFIG.ganadoresBingo > 1 ? `Bingo ${i + 1}` : 'Bingo', g.bingos[i], 'bingos', i);
-  return `<div class="panel"><h3>Ganadores · partida ${p + 1}</h3>${h}
-    <div class="libres">Premios sin entregar · Línea: ${libres.lineas.join(', ') || '—'} · Bingo: ${libres.bingos.join(', ') || '—'}</div></div>`;
+  return `<div class="panel"><h3>Ganadores de la partida ${p + 1}</h3>${h}
+    <div class="libres">Premios de línea por entregar: ${libres.lineas.join(', ') || 'ninguno'}<br>Premios de bingo por entregar: ${libres.bingos.join(', ') || 'ninguno'}</div></div>`;
 }
 
 function vValidar() {
@@ -921,7 +1007,7 @@ function vValidar() {
   return `<div class="validar">
     <div class="panel">
       <h3>Número de cartón</h3>
-      <div class="display">${ui.valTexto ? esc(ui.valTexto) : '<span class="dim">—</span>'}</div>
+      <div class="display">${ui.valTexto ? esc(ui.valTexto) : '&nbsp;'}</div>
       <div class="keypad">${keys}<button data-act="tecla" data-k="borrar" aria-label="Borrar">${ICO.borrar}</button><button data-act="tecla" data-k="0">0</button><button class="ok" data-act="tecla" data-k="ok">OK</button></div>
     </div>
     <div>${ui.valCarton ? resultadoHTML(ui.valCarton, estado.actual) : '<div class="panel dim">Ingresá el número del cartón que cantó línea o bingo.</div>'}</div>
@@ -964,7 +1050,7 @@ function resultadoHTML(n, p) {
   if (btns.length || notas.length) h += `<div class="reg">${btns.join('')}${notas.map(s => `<span class="dim">${s}</span>`).join('')}</div>`;
 
   h += `<div class="panel">
-    <div class="cv-head"><b>Cartón ${pad(n)}</b><span class="dim">${pd !== null ? `partida ${pd + 1} · ` : ''}código ${codigo()}</span></div>
+    <div class="cv-head"><b>Cartón ${pad(n)}</b><span class="dim">${pd !== null ? `partida ${pd + 1}, ` : ''}código ${codigo()}</span></div>
     <div class="cv" style="--cols:${CONFIG.columnas}">${x.celdas.map((s, k) => {
       const on = turnOf[s] > 0;
       return `<div class="cell ${on ? 'on' : ''} ${enLinea.has(k) ? 'row-ok' : ''}"><b>${esc(SONGS[s].titulo)}</b><i>${esc(SONGS[s].artista)}</i>${on ? `<span class="k">#${turnOf[s]}</span>` : ''}</div>`;
@@ -975,23 +1061,19 @@ function resultadoHTML(n, p) {
 
 function cartonImpresoHTML(n) {
   const pd = partidaDe(n);
-  const cells = carton(n).map(s => {
+  const cells = carton(n).map((s, k) => {
     const so = SONGS[s], len = so.titulo.length;
-    return `<div class="cp-cell ${len > 26 ? 'xl' : len > 16 ? 'l' : ''}"><b>${esc(so.titulo)}</b><i>${esc(so.artista)}</i></div>`;
+    return `<div class="cp-cell ${len > 32 ? 'xl' : len > 22 ? 'l' : len > 11 ? 'm' : ''} ${so.artista.length > 24 ? 'al' : ''} ${(k + 1) % CONFIG.columnas ? '' : 'fin'}"><b>${esc(so.titulo)}</b><i>${esc(so.artista)}</i></div>`;
   }).join('');
   return `<article class="cp">
-    <aside class="cp-side">
-      ${flor('var(--fucsia)', 'var(--naranja)', 'f1')}${flor('var(--naranja)', 'var(--fucsia)', 'f2')}
-      <img class="cp-memoji" src="assets/memoji.webp" alt="">
-      <div class="cp-titulo">${esc(CONFIG.titulo).replace(' ', '<br>')}</div>
-      <div class="cp-sub">${esc(CONFIG.festejado)}</div>
-      <div class="cp-num"><span>${pd !== null ? `Partida ${pd + 1}` : 'Cartón'}</span><b>Nº ${pad(n)}</b></div>
-      <img class="cp-foto" src="assets/aneley.webp" alt="">
-    </aside>
-    <div class="cp-main">
-      <div class="cp-grid" style="grid-template-columns:repeat(${CONFIG.columnas},1fr);grid-template-rows:repeat(${CONFIG.filas},1fr)">${cells}</div>
-      <div class="cp-foot"><span>LÍNEA: ${CONFIG.columnas} en ${REGLA_LINEA} · BINGO: cartón completo</span><span>código ${codigo()}</span></div>
+    <div class="cp-head">
+      ${ARTE_CARTON}
+      <div class="cp-tit"><b>${esc(CONFIG.titulo)}</b><span>${esc(CONFIG.evento)}. ${esc(CONFIG.saludo)}</span></div>
+      ${pd !== null ? `<div class="cp-part">Partida ${pd + 1}</div>` : ''}
+      <div class="cp-num"><span>Cartón</span><b>${pad(n)}</b></div>
     </div>
+    <div class="cp-grid" style="grid-template-columns:repeat(${CONFIG.columnas},minmax(0,1fr));grid-template-rows:repeat(${CONFIG.filas},minmax(0,1fr))">${cells}</div>
+    <div class="cp-foot"><span>Línea: ${CONFIG.columnas} seguidas en ${REGLA_LINEA}. Bingo: cartón completo.</span><span>código ${codigo()}</span></div>
   </article>`;
 }
 
@@ -1004,12 +1086,12 @@ function vCartones() {
   }
   return `<div class="panel no-print controles">
       <h3>Cartones para imprimir</h3>
-      <p>2 cartones por hoja A4. Hay ${total()} cartones: ${ajustes.nuevos
-        ? `${ajustes.porPartida} por partida, uno nuevo en cada partida (cada cartón dice a qué partida pertenece).`
+      <p>Salen 2 cartones por hoja A4. Hay ${total()} cartones, ${ajustes.nuevos
+        ? `${ajustes.porPartida} para cada partida. Cada cartón dice a qué partida pertenece.`
         : `los mismos ${ajustes.porPartida} para las ${CONFIG.partidas} partidas.`}</p>
       ${ajustes.nuevos ? `<div class="fila-ctrl">
         <button class="btn ghost ${d === 1 && h === total() ? 'on' : ''}" data-act="imp-rango" data-d="1" data-h="${total()}">Todas (${total()})</button>
-        ${Array.from({ length: CONFIG.partidas }, (_, p) => { const [a, b] = rango(p); return `<button class="btn ghost ${d === a && h === b ? 'on' : ''}" data-act="imp-rango" data-d="${a}" data-h="${b}">Partida ${p + 1} (${a}–${b})</button>`; }).join('')}
+        ${Array.from({ length: CONFIG.partidas }, (_, p) => { const [a, b] = rango(p); return `<button class="btn ghost ${d === a && h === b ? 'on' : ''}" data-act="imp-rango" data-d="${a}" data-h="${b}">Partida ${p + 1} (${a} a ${b})</button>`; }).join('')}
       </div>` : ''}
       <div class="fila-ctrl">
         <label>Desde <input id="imp-desde" type="number" inputmode="numeric" min="1" max="${total()}" value="${d}"></label>
@@ -1031,7 +1113,7 @@ function vAjustes() {
         ${CONFIG.cancionesSeparadas ? '' : `<div class="form-row"><label><input name="nuevos" type="checkbox" ${ajustes.nuevos ? 'checked' : ''}> Cartón nuevo en cada partida</label></div>`}
         <div class="form-row"><label>Segundos que suena cada canción <input name="segundos" type="number" min="5" max="600" value="${seg}"></label></div>
         <button class="btn okb">Guardar</button>
-        <p class="dim">Usá los mismos valores en el dispositivo donde imprimas y en el iPad. Código de esta configuración: <b>${codigo()}</b> (sale impreso en cada cartón).</p>
+        <p class="dim">Cada cartón lleva impreso el código <b>${codigo()}</b>. Si imprimís desde otro dispositivo, fijate que muestre el mismo código.</p>
       </form>
     </div>
     <div class="panel">
@@ -1039,18 +1121,18 @@ function vAjustes() {
       ${spotifyPanelHTML()}
     </div>
     <div class="panel">
-      <h3>Duración estimada por partida (${ajustes.porPartida} cartones, ${POOLS[0].length} canciones)</h3>
+      <h3>Duración estimada de cada partida</h3>
       <div class="stats">
-        <div class="stat"><b>${sim.l1.toFixed(0)}</b><span>canciones hasta la 1ª línea (~${min(sim.l1)} min)</span></div>
-        <div class="stat"><b>${sim.l2.toFixed(0)}</b><span>hasta la 2ª línea (~${min(sim.l2)} min)</span></div>
-        <div class="stat"><b>${sim.bingo.toFixed(0)}</b><span>hasta el bingo (~${min(sim.bingo)} min)</span></div>
+        <div class="stat"><b>${sim.l1.toFixed(0)}</b><span>canciones hasta la 1ª línea (${min(sim.l1)} min)</span></div>
+        <div class="stat"><b>${sim.l2.toFixed(0)}</b><span>hasta la 2ª línea (${min(sim.l2)} min)</span></div>
+        <div class="stat"><b>${sim.bingo.toFixed(0)}</b><span>hasta el bingo (${min(sim.bingo)} min)</span></div>
       </div>
-      <p class="dim">Promedio de 400 partidas simuladas. Menos canciones en total o cartones más chicos acortan el juego.</p>
+      <p class="dim">Es el promedio de 400 partidas simuladas con ${ajustes.porPartida} cartones, ${POOLS[0].length} canciones y ${seg} segundos por canción.</p>
     </div>
     <div class="panel">
       <h3>Canciones (${SONGS.length}${CONFIG.cancionesSeparadas ? `, ${POOLS[0].length} por partida` : ''})</h3>
       ${(CONFIG.cancionesSeparadas ? POOLS : [POOLS[0]]).map((pool, p) => `<details><summary>${CONFIG.cancionesSeparadas ? `Partida ${p + 1}` : 'Ver lista'} (${pool.length})</summary>
-        <ol>${pool.map(i => `<li>${esc(SONGS[i].titulo)} — ${esc(SONGS[i].artista)}</li>`).join('')}</ol></details>`).join('')}
+        <ol>${pool.map(i => `<li><b>${esc(SONGS[i].titulo)}</b>, ${esc(SONGS[i].artista)}</li>`).join('')}</ol></details>`).join('')}
     </div>
     <div class="panel">
       <h3>Reiniciar</h3>
@@ -1059,7 +1141,7 @@ function vAjustes() {
         <button class="btn danger" data-act="reset-todo">Reiniciar las ${CONFIG.partidas} partidas</button>
       </div>
     </div>
-    <p class="dim" style="text-align:center">Versión ${VERSION} · código ${codigo()}</p>`;
+    <p class="pie">Versión ${VERSION}, código ${codigo()}</p>`;
 }
 
 /* ---------- sonido (Web Audio, sin archivos) ---------- */
@@ -1102,7 +1184,7 @@ function sFanfarria() {
 /* ---------- ruleta de premios ---------- */
 const NOMBRE_TIPO = { lineas: 'línea', bingos: 'bingo' };
 // [relleno, color del número] de cada premio en la ruleta
-const COLORES = [['#E22589', '#fff'], ['#F98935', '#fff'], ['#F6B0CC', '#3B1730'], ['#F5E8B4', '#3B1730'], ['#9E1A63', '#fff'], ['#FBB477', '#3B1730']];
+const COLORES = [['#FF7A59', '#08261F'], ['#F4CE5E', '#08261F'], ['#1C6B5B', '#fff'], ['#FFF8E3', '#08261F'], ['#FFB59F', '#08261F'], ['#9BD3C0', '#08261F']];
 const mod360 = x => ((x % 360) + 360) % 360;
 const easeOutQuart = u => 1 - Math.pow(1 - u, 4);
 const easeOutCubic = u => 1 - Math.pow(1 - u, 3);
@@ -1140,7 +1222,7 @@ function segmentosSVG(libres) {
   return libres.map((n, i) => {
     const a0 = i * seg, a1 = (i + 1) * seg, mid = a0 + seg / 2;
     const [fondo, tinta] = COLORES[(n - 1) % COLORES.length];
-    return `<path data-seg="${i}" d="M0 0 L${pt(a0)} A${r} ${r} 0 ${seg > 180 ? 1 : 0} 1 ${pt(a1)} Z" fill="${fondo}" stroke="#3B1730" stroke-width="2"/>
+    return `<path data-seg="${i}" d="M0 0 L${pt(a0)} A${r} ${r} 0 ${seg > 180 ? 1 : 0} 1 ${pt(a1)} Z" fill="${fondo}" stroke="#08261F" stroke-width="2"/>
       <text class="r-num" fill="${tinta}" transform="rotate(${mid}) translate(0 -66)">${n}</text>`;
   }).join('');
 }
@@ -1157,17 +1239,16 @@ function abrirRuleta(p, tipo, i) {
   m.hidden = false;
   if (libres.length === 1) {
     asignarPremio(libres[0]);
-    m.innerHTML = `<div class="r-box">${cab}<img class="r-memoji" src="assets/memoji.webp" alt=""><div class="r-unico">Queda un solo premio de ${NOMBRE_TIPO[tipo]}</div>
+    m.innerHTML = `<div class="r-box">${cab}${ARTE_PREMIO}<div class="r-unico">Queda un solo premio de ${NOMBRE_TIPO[tipo]}</div>
       <div class="r-res show">Premio Nº ${libres[0]}</div><div class="r-btns"><button class="btn big" data-r="cerrar">¡Listo!</button></div></div>`;
     sFanfarria(); confeti();
     return;
   }
   m.innerHTML = `<div class="r-box">${cab}
     <div class="r-wheel"><div class="r-ptr"></div>
-      <svg viewBox="-106 -106 212 212"><circle r="103" fill="#3B1730"/><g id="r-g">${segmentosSVG(libres)}</g>
-        <clipPath id="r-hub-clip"><circle r="25.5"/></clipPath>
-        <circle r="27" fill="#F6B0CC"/><image href="assets/memoji.webp" x="-22" y="-23" width="44" height="50" clip-path="url(#r-hub-clip)"/>
-        <circle r="27" fill="none" stroke="#3B1730" stroke-width="3"/></svg>
+      <svg viewBox="-106 -106 212 212"><circle r="103" fill="#08261F"/><g id="r-g">${segmentosSVG(libres)}</g>
+        <circle r="27" fill="#08261F"/>${fuego(0, 0, 20, '#F4CE5E')}
+        <circle r="27" fill="none" stroke="#08261F" stroke-width="3"/></svg>
     </div>
     <div class="r-res">Premios de ${NOMBRE_TIPO[tipo]} que quedan: ${libres.join(', ')}</div>
     <div class="r-btns"><button class="btn big" data-r="girar">¡Girar!</button><button class="btn ghost" data-r="cerrar">Más tarde</button></div>

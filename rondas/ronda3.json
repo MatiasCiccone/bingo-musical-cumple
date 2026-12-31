@@ -1,0 +1,501 @@
+{
+  "ronda": 3,
+  "fecha": "2026-11-29",
+  "codigo": "R594",
+  "version": 19,
+  "commit": "92efaf9",
+  "config": {
+    "semilla": "cumple-2026-ronda3",
+    "filas": 5,
+    "columnas": 5,
+    "partidas": 2,
+    "cartonesPorPartida": 10,
+    "cancionesSeparadas": true,
+    "premios": {
+      "lineas": 4,
+      "bingos": 2
+    }
+  },
+  "canciones": [
+    {
+      "artista": "Divididos",
+      "titulo": "Par Mil"
+    },
+    {
+      "artista": "Gilda",
+      "titulo": "No Me Arrepiento de Este Amor"
+    },
+    {
+      "artista": "Daddy Yankee",
+      "titulo": "Rompe"
+    },
+    {
+      "artista": "Enrique Iglesias",
+      "titulo": "Súbeme la Radio"
+    },
+    {
+      "artista": "Tini & María Becerra",
+      "titulo": "Miénteme"
+    },
+    {
+      "artista": "Café Tacvba",
+      "titulo": "Eres"
+    },
+    {
+      "artista": "Gilda",
+      "titulo": "Se Me Ha Perdido un Corazón"
+    },
+    {
+      "artista": "Carlos Vives",
+      "titulo": "La Gota Fría"
+    },
+    {
+      "artista": "La Renga",
+      "titulo": "Hablando de la Libertad"
+    },
+    {
+      "artista": "Luis Fonsi & Daddy Yankee",
+      "titulo": "Despacito"
+    },
+    {
+      "artista": "Shakira & Rauw Alejandro",
+      "titulo": "Te Felicito"
+    },
+    {
+      "artista": "Miranda!",
+      "titulo": "Perfecta"
+    },
+    {
+      "artista": "María Becerra",
+      "titulo": "Ramen para Dos"
+    },
+    {
+      "artista": "Andrés Calamaro",
+      "titulo": "Flaca"
+    },
+    {
+      "artista": "Damas Gratis",
+      "titulo": "Me Vas a Extrañar"
+    },
+    {
+      "artista": "Walter Olmos",
+      "titulo": "Por Lo Que Yo Te Quiero"
+    },
+    {
+      "artista": "Fito Páez",
+      "titulo": "Al Lado del Camino"
+    },
+    {
+      "artista": "No Te Va Gustar",
+      "titulo": "A Las Nueve"
+    },
+    {
+      "artista": "Gilda",
+      "titulo": "Corazón Valiente"
+    },
+    {
+      "artista": "Tiago PZK & LIT killah",
+      "titulo": "Entre Nosotros"
+    },
+    {
+      "artista": "Los Pericos",
+      "titulo": "Pupilas Lejanas"
+    },
+    {
+      "artista": "Paulo Londra",
+      "titulo": "Adán y Eva"
+    },
+    {
+      "artista": "Tan Biónica",
+      "titulo": "La Melodía de Dios"
+    },
+    {
+      "artista": "Jarabe de Palo",
+      "titulo": "Depende"
+    },
+    {
+      "artista": "Miranda!",
+      "titulo": "Yo Te Diré"
+    },
+    {
+      "artista": "J Balvin & Willy William",
+      "titulo": "Mi Gente"
+    },
+    {
+      "artista": "Milo J",
+      "titulo": "Rara Vez"
+    },
+    {
+      "artista": "Turf",
+      "titulo": "Casanova"
+    },
+    {
+      "artista": "Lali",
+      "titulo": "Disciplina"
+    },
+    {
+      "artista": "Airbag",
+      "titulo": "Por Mil Noches"
+    },
+    {
+      "artista": "Rodrigo",
+      "titulo": "Lo Mejor del Amor"
+    },
+    {
+      "artista": "Nicki Nicole",
+      "titulo": "Colocao"
+    },
+    {
+      "artista": "Los Fabulosos Cadillacs",
+      "titulo": "Vasos Vacíos"
+    },
+    {
+      "artista": "Jarabe de Palo",
+      "titulo": "La Flaca"
+    },
+    {
+      "artista": "Los Piojos",
+      "titulo": "Bicho de Ciudad"
+    },
+    {
+      "artista": "Wos",
+      "titulo": "Andrómeda"
+    },
+    {
+      "artista": "Ráfaga",
+      "titulo": "Una Cerveza"
+    },
+    {
+      "artista": "Natalia Oreiro",
+      "titulo": "Tu Veneno"
+    },
+    {
+      "artista": "Estopa",
+      "titulo": "Como Camarón"
+    },
+    {
+      "artista": "Tini & Lalo Ebratt",
+      "titulo": "Fresa"
+    },
+    {
+      "artista": "María Becerra",
+      "titulo": "Corazón Vacío"
+    },
+    {
+      "artista": "Tini & L-Gante",
+      "titulo": "Bar"
+    },
+    {
+      "artista": "Bizarrap & Nathy Peluso",
+      "titulo": "BZRP Music Sessions #36"
+    },
+    {
+      "artista": "Illya Kuryaki & The Valderramas",
+      "titulo": "Abarajame"
+    },
+    {
+      "artista": "Los del Río",
+      "titulo": "Macarena"
+    },
+    {
+      "artista": "La Oreja de Van Gogh",
+      "titulo": "Rosas"
+    },
+    {
+      "artista": "L-Gante",
+      "titulo": "L-Gante RKT"
+    },
+    {
+      "artista": "La Oreja de Van Gogh",
+      "titulo": "Puedes Contar Conmigo"
+    },
+    {
+      "artista": "Bersuit Vergarabat",
+      "titulo": "La Argentinidad al Palo"
+    },
+    {
+      "artista": "Los Auténticos Decadentes",
+      "titulo": "La Guitarra"
+    },
+    {
+      "artista": "Rodrigo",
+      "titulo": "Amor Clasificado"
+    },
+    {
+      "artista": "Dread Mar I",
+      "titulo": "Así Fue"
+    },
+    {
+      "artista": "Bandana",
+      "titulo": "Guapas"
+    },
+    {
+      "artista": "Diego Torres",
+      "titulo": "Sueños"
+    },
+    {
+      "artista": "Patricio Rey y sus Redonditos de Ricota",
+      "titulo": "Juguetes Perdidos"
+    },
+    {
+      "artista": "La Mosca",
+      "titulo": "Para No Verte Más"
+    },
+    {
+      "artista": "Soda Stereo",
+      "titulo": "Zoom"
+    },
+    {
+      "artista": "Ráfaga",
+      "titulo": "Mentirosa"
+    },
+    {
+      "artista": "Antonio Ríos",
+      "titulo": "Nunca Me Faltes"
+    },
+    {
+      "artista": "Los Auténticos Decadentes",
+      "titulo": "Entregá el Marrón"
+    },
+    {
+      "artista": "Los Auténticos Decadentes",
+      "titulo": "Loco (Tu Forma de Ser)"
+    },
+    {
+      "artista": "Chayanne",
+      "titulo": "Torero"
+    },
+    {
+      "artista": "Café Tacvba",
+      "titulo": "Chilanga Banda"
+    },
+    {
+      "artista": "Gustavo Cerati",
+      "titulo": "Lago en el Cielo"
+    },
+    {
+      "artista": "Los Fabulosos Cadillacs",
+      "titulo": "Mal Bicho"
+    },
+    {
+      "artista": "Daddy Yankee",
+      "titulo": "Gasolina"
+    },
+    {
+      "artista": "Shakira",
+      "titulo": "Ciega, Sordomuda"
+    },
+    {
+      "artista": "Márama",
+      "titulo": "Loquita"
+    },
+    {
+      "artista": "La Renga",
+      "titulo": "El Final Es en Donde Partí"
+    },
+    {
+      "artista": "Emilia",
+      "titulo": "La_Original.mp3"
+    },
+    {
+      "artista": "Bándalos Chinos",
+      "titulo": "Vámonos de Viaje"
+    },
+    {
+      "artista": "Bizarrap & Duki",
+      "titulo": "BZRP Music Sessions #50"
+    },
+    {
+      "artista": "Rodrigo",
+      "titulo": "Soy Cordobés"
+    },
+    {
+      "artista": "Soda Stereo",
+      "titulo": "De Música Ligera"
+    },
+    {
+      "artista": "Nicky Jam & Enrique Iglesias",
+      "titulo": "El Perdón"
+    },
+    {
+      "artista": "Amar Azul",
+      "titulo": "Yo Me Enamoré"
+    },
+    {
+      "artista": "Marc Anthony",
+      "titulo": "Vivir Mi Vida"
+    },
+    {
+      "artista": "Trueno",
+      "titulo": "Dance Crip"
+    },
+    {
+      "artista": "Attaque 77",
+      "titulo": "Donde las Águilas Se Atreven"
+    },
+    {
+      "artista": "Andrés Calamaro",
+      "titulo": "Media Verónica"
+    },
+    {
+      "artista": "Shakira",
+      "titulo": "Ojos Así"
+    },
+    {
+      "artista": "Intoxicados",
+      "titulo": "Nunca Quise"
+    },
+    {
+      "artista": "Indio Solari",
+      "titulo": "Pabellón Séptimo"
+    },
+    {
+      "artista": "Los Fabulosos Cadillacs",
+      "titulo": "El Satánico Dr. Cadillac"
+    },
+    {
+      "artista": "Los Fabulosos Cadillacs",
+      "titulo": "Siguiendo la Luna"
+    },
+    {
+      "artista": "Fito Páez",
+      "titulo": "Mariposa Tecknicolor"
+    },
+    {
+      "artista": "LIT killah, Duki, Emilia & más",
+      "titulo": "Los del Espacio"
+    },
+    {
+      "artista": "Soda Stereo",
+      "titulo": "Té Para Tres"
+    },
+    {
+      "artista": "Los Piojos",
+      "titulo": "El Farolito"
+    },
+    {
+      "artista": "Fito Páez",
+      "titulo": "El Amor Después del Amor"
+    },
+    {
+      "artista": "Los Pericos",
+      "titulo": "Runaway"
+    },
+    {
+      "artista": "Los Piojos",
+      "titulo": "Maradó"
+    },
+    {
+      "artista": "Gustavo Cerati",
+      "titulo": "Adiós"
+    },
+    {
+      "artista": "Kapanga",
+      "titulo": "El Mono Relojero"
+    },
+    {
+      "artista": "Duki",
+      "titulo": "Rockstar"
+    },
+    {
+      "artista": "Los Cafres",
+      "titulo": "Tus Ojos"
+    },
+    {
+      "artista": "Los Auténticos Decadentes",
+      "titulo": "Los Piratas"
+    },
+    {
+      "artista": "Andrés Calamaro",
+      "titulo": "Crímenes Perfectos"
+    },
+    {
+      "artista": "Alejandro Sanz",
+      "titulo": "Amiga Mía"
+    },
+    {
+      "artista": "Divididos",
+      "titulo": "Paisano de Hurlingham"
+    },
+    {
+      "artista": "Márama",
+      "titulo": "Todo Comenzó Bailando"
+    },
+    {
+      "artista": "Miranda!",
+      "titulo": "Tu Misterioso Alguien"
+    },
+    {
+      "artista": "Juanes",
+      "titulo": "Es Por Ti"
+    },
+    {
+      "artista": "Coti, Julieta Venegas & Paulina Rubio",
+      "titulo": "Nada Fue un Error"
+    },
+    {
+      "artista": "Miranda!",
+      "titulo": "Don"
+    },
+    {
+      "artista": "Vilma Palma e Vampiros",
+      "titulo": "La Pachanga"
+    },
+    {
+      "artista": "Gilda",
+      "titulo": "No Es Mi Despedida"
+    },
+    {
+      "artista": "Erreway",
+      "titulo": "Sólo Se Vive Una Vez"
+    },
+    {
+      "artista": "Gustavo Cerati",
+      "titulo": "Puente"
+    },
+    {
+      "artista": "Bizarrap & L-Gante",
+      "titulo": "BZRP Music Sessions #38"
+    },
+    {
+      "artista": "Natalia Oreiro",
+      "titulo": "Me Muero de Amor"
+    },
+    {
+      "artista": "Marc Anthony",
+      "titulo": "Valió la Pena"
+    },
+    {
+      "artista": "Bersuit Vergarabat",
+      "titulo": "La Bolsa"
+    },
+    {
+      "artista": "Bizarrap & Quevedo",
+      "titulo": "BZRP Music Sessions #52"
+    },
+    {
+      "artista": "Airbag",
+      "titulo": "Cae el Sol"
+    },
+    {
+      "artista": "Karol G",
+      "titulo": "Provenza"
+    },
+    {
+      "artista": "Gilda",
+      "titulo": "Fuiste"
+    },
+    {
+      "artista": "Shakira",
+      "titulo": "Estoy Aquí"
+    },
+    {
+      "artista": "Don Omar",
+      "titulo": "Dile"
+    },
+    {
+      "artista": "Los Caligaris",
+      "titulo": "Kilómetros"
+    }
+  ]
+}

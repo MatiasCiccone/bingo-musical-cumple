@@ -21,7 +21,7 @@
    tiene que coincidir con el que muestra la app en "Ajustes".
    ===================================================================== */
 // Se sube en cada publicación: sirve para saber si el iPad tiene la última versión (se ve en Ajustes).
-const VERSION = 21;
+const VERSION = 22;
 
 const CONFIG = {
   titulo: 'Bingo Musical',
@@ -235,6 +235,193 @@ const CONFIG = {
     ["John Travolta & Olivia Newton-John", "You're the One That I Want"],
   ],
 };
+
+// Qué grabación hay que buscar en Spotify: códigos ISRC (identifican una grabación) y duración en segundos.
+// Está fuera de CONFIG a propósito: corregir una versión no cambia los cartones ni su código.
+const GRABACIONES = {
+  "Fiesta": ["ITB009900388", 194],
+  "Hay Que Venir al Sur": ["ITM000102377", 226],
+  "Caliente, Caliente": ["ES5088100162", 155],
+  "Tiritando": ["ARF036800084", 156, 160],
+  "Yo Tengo Fe": ["ARF037300000", 178],
+  "Estoy Hecho un Demonio": ["ARF109900533", 162],
+  "Cara de Gitana": ["ARF109900510", 182],
+  "Quieren Matar al Ladrón": ["ARG991021141 ARG991003623 ARG601102451", 172],
+  "Es una Lata el Trabajar": ["QM4TW1755405 USHM22155627", 162],
+  "Mirá Para Arriba, Mirá Para Abajo": ["ARF037400049 QM6MZ1592011", 164],
+  "Eva María": ["ES5709904335", 170],
+  "Un Rayo de Sol": ["ES5089600114 ES5379900620 ES5087000215", 211],
+  "Vivir Así Es Morir de Amor": ["ES5027800014", 223],
+  "Soy un Truhán, Soy un Señor": ["NLB637800101", 184],
+  "Un Millón de Amigos": ["BRSME9300282", 259],
+  "Será Porque Te Amo": ["USTCD1000540 TCABH1266610", 190],
+  "Gloria": ["ITR007900052 ITR007900051", 294, 265],
+  "Felicidad": ["DEA812400025", 216],
+  "Pavo Real": ["USBL10100610", 231],
+  "El Noa Noa": ["MXF019100105", 256],
+  "Olvídame y Pega la Vuelta": ["ARF109700617", 185],
+  "Borriquito": ["ES5027100001 ES5020100274", 214],
+  "La Colegiala": ["COF019900122", 220],
+  "Llorarás": ["USUM70605050 ITF250700124 USUM72605657", 221],
+  "Quimbara": ["USC4R2500615 USDBB0601103 ES5831500722", 293],
+  "Pedro Navaja": ["USDBB0600261", 442],
+  "La Rebelión": ["ARG991001050", 376],
+  "Wadu Wadu": ["ARF109500357", 150],
+  "Luna de Miel en la Mano": ["ARF109500350", 317],
+  "Hay Que Salir del Agujero Interior": ["ES71G1856922", 181],
+  "Sin Gamulán": ["ARF098200028", 191],
+  "Costumbres Argentinas": ["ARF098500020 ARF099400728", 193],
+  "No Te Enamores Nunca de Aquel Marinero Bengalí": ["ARF098200140", 348],
+  "Nos Siguen Pegando Abajo": ["ARF098300015 ARF102600234", 206],
+  "Demoliendo Hoteles": ["ARF140300026 ARF098500070", 134],
+  "No Voy en Tren": ["ARF109400196", 186],
+  "Persiana Americana": ["ARFSB0700903", 292],
+  "Sobredosis de T.V.": ["ARFSB0700879", 249],
+  "Nada Personal": ["ARFSB0700889", 292],
+  "Pensé Que Se Trataba de Cieguitos": ["ARF098300097", 139],
+  "Bikini a Lunares Amarillo": ["ARF101400350", 132],
+  "Bailando en las Veredas": ["ARF038600114", 257],
+  "Tirá Para Arriba": ["ARQ3M1900024 QMBZ91345361", 309],
+  "La Calle Es Su Lugar": ["ARF098400029", 266],
+  "La Rubia Tarada": ["ARF109400158", 223],
+  "La Muralla Verde": ["ARF109400173", 161],
+  "Los Viejos Vinagres": ["ARF109400163", 197],
+  "Cuando Seas Grande": ["ARXP71600062", 265],
+  "Ji Ji Ji": ["AR5CC8600007", 334],
+  "La Bestia Pop": ["AR5CC8500002", 247],
+  "Mi Perro Dinamita": ["AR5CC9100004", 155],
+  "Yo No Me Sentaría en Tu Mesa": ["ARFSB0800278 ARF109700571", 174],
+  "Mi Novia Se Cayó en un Pozo Ciego": ["ARFSB0800275", 237],
+  "Carnaval Toda la Vida": ["ARF109700577 ARFSB0800318", 367],
+  "Un Año Más": ["ES5028800035", 269],
+  "Me Colé en una Fiesta": ["ES5029700682", 256],
+  "Hoy No Me Puedo Levantar": ["ES5029700676", 200],
+  "Devuélveme a Mi Chica": ["ES5018572005 ES5151501111 ES5152400300", 194],
+  "Venezia": ["ES5018572000", 270],
+  "Voy a Pasármelo Bien": ["ES5018972000 ES5151501122", 235],
+  "A Quién Le Importa": ["ES5088602056", 205],
+  "Amante Bandido": ["NLB638490150 ES5159903023", 260],
+  "Ni Tú Ni Nadie": ["ES5089800646 ES5088408148", 217],
+  "Ahora Te Puedes Marchar": ["USWI19600295", 191],
+  "Cuando Calienta el Sol": ["USWI19600297", 236],
+  "Será Que No Me Amas": ["USWI21800001", 249],
+  "Vamos a la Playa": ["ITP148300001 IT0728300001 ITA610201237", 219],
+  "Locomía": ["QMDA71530640", 348],
+  "Mi Agüita Amarilla": ["ES5020100202 ES5028600144", 338],
+  "Bamboleo": ["GBARL0700397 GBARL0700381", 204],
+  "Volare": ["GBAAW0202208", 218],
+  "La Bamba": ["GBANP8700001 USRH10802794 USWB19902157", 175],
+  "Conga": ["USSM10026825 USSM18500167", 254],
+  "Yo No Te Pido la Luna": ["ES5088400065", 236],
+  "Toda la Vida": ["USBL10000137", 290],
+  "El Africano": ["USBL10000609", 250],
+  "Ilarié": ["BRSGL9000009", 298],
+  "Sopa de Caracol": ["NLC289100022", 288],
+  "La Bilirrubina": ["GBKPL2155235 USJ3V1861775 QMDA72594646", 243],
+  "El Costo de la Vida": ["USJ3V1861759 USJ3V1862525 QMDA72594652", 250],
+  "A Pedir Su Mano": ["USJ3V1862534 USJ3V1861774 QMDA72594668", 296],
+  "Levantando las Manos": ["ARA340800038", 265],
+  "Ritmo de la Noche": ["AR3C11800006 TCABP1314089", 352, 268],
+  "1, 2, 3": ["ARA340800036 ARA352100004", 219],
+  "El Tiburón": ["US3Z40407581 US3Z41500515 QM6P41949418", 302, 260],
+  "Fiesta Caliente": ["USBL10000160", 279],
+  "La Hora de Bailar": ["USPR79500358", 290],
+  "Paisaje": ["ARF060600648 GX8LD2482549", 264],
+  "Amores Como el Nuestro": ["ARF060601467 ARG991042138 QZ5AB2663153", 198],
+  "La Ventanita": ["ARG991019041", 243],
+  "Qué Tendrá Ese Petiso": ["ARF060600394", 230],
+  "Violeta": ["ARG991019983", 190],
+  "La Pollera Amarilla": ["ARG991014366", 183],
+  "Ocho Cuarenta": ["ARG991009838 ARG991019710", 357],
+  "Fuego y Pasión": ["ARG991012360 ARRI72500002 AROFS1800007", 261],
+  "Un Largo Camino al Cielo": ["ARG991012367 ARG991009784", 405],
+  "Beso a Beso": ["ARF119800092", 303],
+  "No Me Mientas": ["ARG991035750", 229],
+  "El Federal": ["GBLFP1811169", 374],
+  "Vení Raquel": ["ARF030102073", 171],
+  "Cómo Me Voy a Olvidar": ["ARF030102079 ARF039703888", 203],
+  "Corazón": ["ARF039501198 ARF030102082 ARF102500259", 283],
+  "A Rodar Mi Vida": ["ARF119400094", 281],
+  "Rock del Gato": ["ARF038900280", 182],
+  "El Ritual de la Banana": ["ARF049600039", 217],
+  "Coolo": ["ARF099900108", 247],
+  "Jennifer del Estero": ["ARF099900112", 297],
+  "Yo No Me Quiero Casar, ¿y Ud.?": ["USA560696267", 201],
+  "Todos Tenemos un Amor": ["ARF040100605 ARF102400029", 225],
+  "Yo Te Quiero Dar": ["ARF049900030 ARF102400112", 227],
+  "Muchachos, Ahora Nos Volvimos a Ilusionar": ["ARF102200368", 141],
+  "Negra Murguera": ["ARF140000244", 351],
+  "En el Camino": ["USA560696398", 230],
+  "Nadie Es Perfecto": ["ARN4W1400013", 218],
+  "Livin' la Vida Loca": ["NLB639920005 NLB639920007 USSM12403694", 243],
+  "Pégate": ["NLB630600016", 245],
+  "La Mordidita": ["USSD11400352", 211],
+  "Provócame": ["NLB630000115", 249],
+  "Boom Boom": ["NLB630030000", 263],
+  "Este Ritmo Se Baila Así": ["NLB638870005", 268],
+  "La Vida Es un Carnaval": ["USUL10110340 USUM72504482", 276],
+  "La Negra Tiene Tumbao": ["NLB630100221 ES5831500721", 253],
+  "Tu Sonrisa": ["USSD19700581 TCACJ1511351", 273],
+  "Piel Morena": ["MXF060100285 USUM72506738", 282],
+  "Bidi Bidi Bom Bom": ["USEL19400016", 210],
+  "Pelo Suelto": ["MXF019100516", 208],
+  "Suerte": ["NLB630100326", 194],
+  "Hips Don't Lie": ["USSM10600677 USSM10601755", 221],
+  "Waka Waka (Esto Es África)": ["USSM11001354", 203],
+  "Maldita Noche": ["ARF030101995", 206],
+  "Loca": ["ARA491000042", 208],
+  "Ya Lo Sabía": ["ARF841100982", 178],
+  "Olvídala": ["ARF060601224", 290],
+  "La Luna y Tú": ["ARF102400054", 216],
+  "La Cumbia de los Trapos": ["ARF060500103 ARF842200034", 251],
+  "Lo Que Pasó, Pasó": ["QM6N21759345 USA2P2042014", 210],
+  "Algo Me Gusta de Ti": ["USUM71206369 USUM71206379", 274],
+  "Atrévete-Te-Te": ["US3H30500209", 241],
+  "Me Enamora": ["USUM70748139", 190],
+  "Fruta Fresca": ["NLA279900268", 233],
+  "Tu Amor Me Hace Bien": ["NLB630400181", 300],
+  "Universo Paralelo": ["ARF062100657", 217],
+  "La Morocha": ["CLPP22300045", 137],
+  "Un Finde": ["ARP7V2300002", 162],
+  "N5": ["ARF102200180", 154],
+  "La Triple T": ["USHR12243202", 168],
+  "No_Se_Ve.mp3": ["QM6N22333334", 203],
+  "Si Antes Te Hubiera Conocido": ["USUG12400968", 195],
+  "Pepas": ["USSD12100307", 288],
+  "Todo de Ti": ["USSD12100202", 203],
+  "Ya No Vuelvas": ["CLPP22400017", 204],
+  "Hoy": ["BK4DA2414210", 198],
+  "Pa' la Selección": ["ARIXB2207839", 186],
+  "Dancing Queen": ["SEAYD7601020 USBKY0510246", 231],
+  "Stayin' Alive": ["USRH10721057 NLF057790034", 284],
+  "Y.M.C.A.": ["FR22F8000900", 284],
+  "I Will Survive": ["USUR10200634", 296],
+  "Daddy Cool": ["DEC737600002 USCGJ1152442", 206],
+  "September": ["USSM17800845 USSM17800253 USSM17800419", 215],
+  "Celebration": ["USPR38007190", 298],
+  "Hot Stuff": ["USPR37907202 USUM70852166 USUM72222221", 224],
+  "Don't Stop Me Now": ["GBUM71029610 GBUM71103526", 212],
+  "Billie Jean": ["USSM19902991 USSM18200001", 293],
+  "Girls Just Want to Have Fun": ["USSM18300548 USSM18300231", 235],
+  "Wake Me Up Before You Go-Go": ["GBBBN0009712 GBBBM8401280 GBBBM8400002", 230],
+  "Flashdance, What a Feeling": ["CAU118300354 USLE11599901", 237, 234],
+  "I Wanna Dance with Somebody": ["USAR18700121", 292],
+  "La Isla Bonita": ["USWB19903355 USWB10903618", 242],
+  "The Final Countdown": ["USSM18600196 USSM19300071 USSM18600692", 310],
+  "Take On Me": ["USWB19901214 USWB11001072 USRH11502698", 227],
+  "Livin' on a Prayer": ["USPR38619998", 249],
+  "The Rhythm of the Night": ["ITA199800041 GBAHT0700828", 264],
+  "What Is Love": ["DEA410500401 DELV42401319", 267],
+  "Freed from Desire": ["ITA179700143", 213],
+  "Wannabe": ["GBAAA9600008", 172],
+  "I Gotta Feeling": ["USUM70965169 USUM71101058", 289],
+  "Uptown Funk": ["GBARL1401524", 270],
+  "Pump Up the Jam": ["BED018901375", 322],
+  "Never Gonna Give You Up": ["GBARL0600786 GBARL9300135 GB5KW1903177", 211],
+  "You're the One That I Want": ["NLF057890004", 169],
+};
+// Artistas que en Spotify figuran con otro nombre
+const ALIAS = { 'Ricky Maravilla': ['Riki Maravilla'], 'Loco Mia': ['Locomia'], 'Grupo Sombras': ['Sombras'], 'Miguel Mateos & Zas': ['Zas'], 'Miami Sound Machine': ['Gloria Estefan'] };
 </script>
 <style>
 :root {
@@ -388,6 +575,8 @@ details summary { cursor: pointer; padding: 8px 0; font-weight: 600; }
 .pasos li { margin: 6px 0; }
 code { background: #fff; padding: 2px 6px; border-radius: 4px; word-break: break-all; font-size: 15px; }
 .sp-lista li.dudosa { color: var(--bad); }
+.sp-lista li { margin-bottom: 6px; }
+.oir { border: 0; background: none; padding: 6px 4px; color: var(--botella); font-weight: 700; text-decoration: underline; }
 .hist button.mini { border: 0; background: none; }
 details ol { columns: 2 260px; font-size: 15px; }
 details ol li { break-inside: avoid; }
@@ -613,7 +802,9 @@ const spConectado = () => !!sp.refresh;
 const spControl = () => spConectado() && !sp.sinPremium;
 const spClave = s => s.artista + '|' + s.titulo;
 const spArtista = s => s.artista.split(/ & | ft\. |, /)[0];
-const spId = s => s.spotify || sp.ids?.[spClave(s)]?.id;
+// v: 2 son las búsquedas hechas por grabación; las anteriores elegían por nombre y se vuelven a buscar.
+const spHallada = s => { const r = sp.ids?.[spClave(s)]; return r?.v === 2 ? r : null; };
+const spId = s => s.spotify || spHallada(s)?.id;
 const normal = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 
 function spotifyHref(s) {
@@ -676,46 +867,73 @@ async function spApi(path, opts = {}) {
   if (!spConectado()) throw new Error('Spotify no está conectado');
   if (!sp.token || Date.now() > sp.expira) await spPedirToken({ grant_type: 'refresh_token', refresh_token: sp.refresh });
   const r = await fetch('https://api.spotify.com/v1' + path, { ...opts, headers: { Authorization: 'Bearer ' + sp.token, 'Content-Type': 'application/json' } });
+  if (r.status === 429 && !opts.reintento) {
+    await new Promise(ok => setTimeout(ok, Math.min(30, +r.headers.get('Retry-After') || 5) * 1000));
+    return spApi(path, { ...opts, reintento: true });
+  }
   if (r.status === 202 || r.status === 204) return null;
   const j = await r.json().catch(() => null);
   if (!r.ok) throw Object.assign(new Error(j?.error?.message || 'HTTP ' + r.status), { status: r.status, reason: j?.error?.reason, path: path.split('?')[0] });
   return j;
 }
 
+const junto = t => normal(t).replace(/ /g, '');
+const spNombres = s => [spArtista(s), ...(ALIAS[s.artista] || [])];
+const spEsArtista = (s, artistas) => { const a = junto(artistas); return spNombres(s).some(n => a.includes(junto(n))); };
+const spGrabacion = s => { const [isrc = '', ...duran] = GRABACIONES[s.titulo] || []; return { isrc: isrc.split(' ').filter(Boolean), duran }; };
+// Segundos de diferencia con la grabación buscada (0 si no sabemos cuánto dura)
+const spDesvio = (s, seg) => { const { duran } = spGrabacion(s); return duran.length && seg ? Math.min(...duran.map(d => Math.abs(d - seg))) : 0; };
+const minSeg = seg => Math.floor(seg / 60) + ':' + String(Math.round(seg % 60)).padStart(2, '0');
+
+// Busca primero la grabación exacta por ISRC. Si Spotify no la tiene, busca por nombre y elige
+// por artista, título y duración. Nunca acepta un tema de otro artista.
 async function spBuscar(s) {
   if (s.spotify) return { id: s.spotify };
-  const k = spClave(s);
-  if (sp.ids?.[k]) return sp.ids[k];
-  for (const q of [`track:${s.titulo} artist:${spArtista(s)}`, `${s.titulo} ${spArtista(s)}`]) {
-    const j = await spApi('/search?' + new URLSearchParams({ q, type: 'track', limit: '10', market: CONFIG.spotifyPais }));
-    const t = spMejor(s, j?.tracks?.items || []);
-    if (t) {
-      const r = { id: t.id, nombre: t.name, artistas: t.artists.map(a => a.name).join(', ') };
-      (sp.ids ||= {})[k] = r;
-      spGuardar();
-      return r;
+  const ya = spHallada(s);
+  if (ya?.id) return ya;
+  const pedir = async q => (await spApi('/search?' + new URLSearchParams({ q, type: 'track', limit: '10', market: CONFIG.spotifyPais })))?.tracks?.items || [];
+  const deArtista = l => l.filter(t => spEsArtista(s, t.artists.map(a => a.name).join(' ')));
+  let t = null, exacta = false;
+  for (const isrc of spGrabacion(s).isrc) {
+    // Algunos sellos repiten el código en un vivo, por eso también se compara la duración.
+    t = deArtista(await pedir('isrc:' + isrc)).find(x => spDesvio(s, x.duration_ms / 1000) <= 10);
+    if (t) { exacta = true; break; }
+  }
+  if (!t) {
+    const vistos = [];
+    for (const n of spNombres(s)) for (const q of [`track:${s.titulo} artist:${n}`, `${s.titulo} ${n}`]) {
+      vistos.push(...deArtista(await pedir(q)));
+      t = spMejor(s, vistos);
+      if (t && spDesvio(s, t.duration_ms / 1000) <= 4) break;
     }
   }
-  return null;
+  const r = t ? { v: 2, id: t.id, nombre: t.name, artistas: t.artists.map(a => a.name).join(', '), seg: Math.round(t.duration_ms / 1000), exacta } : { v: 2 };
+  (sp.ids ||= {})[spClave(s)] = r;
+  spGuardar();
+  return t ? r : null;
 }
-const VERSIONES = /\b(en vivo|vivo|live|unplugged|acoustic|acustico|acustica|karaoke|instrumental|remix|cover|tribute|sped up|slowed)\b/;
-// De los resultados de Spotify, el que mejor coincide en título y artista (a igualdad, el que Spotify puso primero).
+const VERSIONES = /\b(en vivo|vivo|live|unplugged|acoustic|acustico|acustica|instrumental|remix|mix|cover|tribute|version|sped up|slowed)\b/;
+const spTituloOk = (s, nombre) => { const a = junto(s.titulo), b = junto(nombre); return b.includes(a.slice(0, 11)) || a.includes(b.slice(0, 11)); };
+// El que mejor coincide en título y duración (a igualdad, el que Spotify puso primero).
 function spMejor(s, items) {
-  const a = normal(s.titulo), art = normal(spArtista(s));
+  const a = junto(s.titulo);
   const puntos = t => {
-    const b = normal(t.name), artistas = normal(t.artists.map(x => x.name).join(' '));
+    const b = junto(t.name), dif = spDesvio(s, t.duration_ms / 1000);
     const titulo = b === a ? 4 : b.startsWith(a) || a.startsWith(b) ? 3 : b.includes(a) || a.includes(b) ? 2 : 0;
-    const otraVersion = VERSIONES.test(b) && !VERSIONES.test(a) ? 1.5 : 0; // antes el original que un vivo o un remix
-    return titulo + (artistas.includes(art) ? 2 : 0) - otraVersion;
+    const otra = VERSIONES.test(normal(t.name)) && !VERSIONES.test(normal(s.titulo)) ? 1.5 : 0;
+    return titulo + (dif <= 4 ? 3 : dif <= 10 ? 1 : 0) - otra - (/karaoke/i.test(t.name) ? 9 : 0);
   };
-  return items.map((t, i) => ({ t, i, p: puntos(t) })).sort((x, y) => y.p - x.p || x.i - y.i)[0]?.t;
+  return items.map((t, i) => ({ t, i, p: puntos(t) })).filter(x => spTituloOk(s, x.t.name)).sort((x, y) => y.p - x.p || x.i - y.i)[0]?.t;
 }
-// ¿Lo que encontró Spotify parece otra canción? (para revisar la lista a mano)
-function spDudosa(s, r) {
-  if (!r || !r.nombre) return !s.spotify;
-  const a = normal(s.titulo), b = normal(r.nombre);
-  const tituloOk = b.includes(a.slice(0, 12)) || a.includes(b.slice(0, 12));
-  return !tituloOk || !normal(r.artistas).includes(normal(spArtista(s)));
+// Por qué hay que escucharla antes de jugar ('' si está bien)
+function spDuda(s, r) {
+  if (s.spotify) return '';
+  if (!r?.id) return 'Spotify no tiene una versión de este artista.';
+  if (!spEsArtista(s, r.artistas)) return 'Es de otro artista.';
+  if (r.exacta) return '';
+  if (!spTituloOk(s, r.nombre)) return 'El título es distinto.';
+  const { duran } = spGrabacion(s);
+  return spDesvio(s, r.seg) > 10 ? `Dura ${minSeg(r.seg)} y la original ${duran.map(minSeg).join(' o ')}. Puede ser otra versión.` : '';
 }
 
 function spEstado(msg) {
@@ -815,8 +1033,8 @@ async function spResolverTodas() {
   let n = 0;
   try {
     for (const s of SONGS) {
-      const k = spClave(s);
-      if (sp.ids?.[k] && spDudosa(s, sp.ids[k])) delete sp.ids[k]; // las dudosas se vuelven a buscar
+      const r = spHallada(s);
+      if (r && spDuda(s, r)) delete sp.ids[spClave(s)]; // las dudosas se vuelven a buscar
       await spBuscar(s);
       spEstado(`Buscando canciones en Spotify… ${++n}/${SONGS.length}`);
     }
@@ -847,10 +1065,10 @@ function spotifyPanelHTML() {
       <div class="reg" style="margin-top:12px"><button class="btn big" data-act="sp-login" ${spClientId() ? '' : 'disabled'}>Conectar con Spotify</button></div>
       ${estadoHTML}`;
   }
-  const filas = SONGS.map(s => ({ s, r: s.spotify ? { id: s.spotify } : sp.ids?.[spClave(s)] }));
-  const buscadas = filas.filter(x => x.r).length;
-  const dudosas = filas.filter(x => x.r && spDudosa(x.s, x.r));
-  const fila = ({ s, r }) => `<li class="${spDudosa(s, r) ? 'dudosa' : ''}"><b>${esc(s.titulo)}</b>, ${esc(s.artista)}. <span class="dim">${r ? r.nombre ? `En Spotify: ${esc(r.nombre)}, ${esc(r.artistas)}` : 'Id fijo' : 'Sin buscar'}</span></li>`;
+  const filas = SONGS.map(s => ({ s, r: s.spotify ? { id: s.spotify } : spHallada(s) }));
+  const buscadas = filas.filter(x => x.r?.id).length;
+  const dudosas = filas.filter(x => x.r && spDuda(x.s, x.r));
+  const fila = ({ s, r }) => { const duda = r ? spDuda(s, r) : ''; return `<li class="${duda ? 'dudosa' : ''}"><b>${esc(s.titulo)}</b>, ${esc(s.artista)}. <span class="dim">${r ? r.nombre ? `En Spotify: ${esc(r.nombre)}, ${esc(r.artistas)}, ${minSeg(r.seg)}.` : '' : 'Sin buscar.'}</span> ${duda} ${r?.id ? spotifyBtn(s, 'oir', 'Escuchar') : ''}</li>`; };
   return `<p><b>Conectado</b>${sp.sinPremium ? ' (sin Premium: los botones abren la canción directo en Spotify)' : ''}.
       <span class="dim">Permisos: ${esc(sp.scope || 'sin datos (reconectá para verlos)')}</span></p>
     ${sp.sinPremium ? '' : `<div class="form-row"><label><input id="sp-autoplay" type="checkbox" ${sp.autoplay !== false ? 'checked' : ''}> Que suene sola al sacar cada canción</label></div>
@@ -860,7 +1078,7 @@ function spotifyPanelHTML() {
       <button class="btn ghost" data-act="sp-logout">Desconectar</button>
     </div>
     ${estadoHTML}
-    ${buscadas ? `<p>${buscadas}/${SONGS.length} canciones encontradas.${dudosas.length ? ` <b>Revisá las ${dudosas.length} en rojo</b>: Spotify devolvió algo que parece otra canción.` : ' Todas coinciden.'}</p>
+    ${filas.some(x => x.r) ? `<p>${buscadas}/${SONGS.length} canciones encontradas.${dudosas.length ? ` <b>Revisá las ${dudosas.length} en rojo</b>: escuchalas antes de jugar.` : ' Todas coinciden en artista y grabación o duración.'}</p>
       ${dudosas.length ? `<ol class="sp-lista">${dudosas.map(fila).join('')}</ol>` : ''}
       <details><summary>Ver todas</summary><ol class="sp-lista">${filas.map(fila).join('')}</ol></details>` : ''}`;
 }

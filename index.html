@@ -21,7 +21,7 @@
    tiene que coincidir con el que muestra la app en "Ajustes".
    ===================================================================== */
 // Se sube en cada publicación: sirve para saber si el iPad tiene la última versión (se ve en Ajustes).
-const VERSION = 20;
+const VERSION = 21;
 
 const CONFIG = {
   titulo: 'Bingo Musical',
@@ -44,8 +44,6 @@ const CONFIG = {
   spotifyClientId: '',
   spotifyPais: 'AR', // país donde se buscan las canciones
   segundosPorCancion: 45,
-  // Premios numerados que se sortean con la ruleta (entre las 3 partidas, sin repetir)
-  premios: { lineas: 6, bingos: 3 },
   // [artista, título, id de Spotify opcional (lo que sigue a open.spotify.com/track/)]
   // Todas movidas, de 1970 a hoy, la mayoría en español. Cada grupo de tres va a las partidas 1, 2 y 3, en ese orden.
   // Ninguna se usó en las rondas anteriores (están en rondas/).
@@ -319,7 +317,7 @@ input { font: inherit; color: var(--ink); background: #fff; border: 1px solid va
 .sp-error { color: var(--coral); font-size: 15px; margin: 10px 0 0; }
 .keypad .ico { width: 30px; height: 22px; vertical-align: middle; }
 .hist .mini .ico { width: 18px; height: 18px; }
-.premio .x .ico { width: 14px; height: 14px; }
+.ganador .x .ico { width: 14px; height: 14px; }
 
 .banner { border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
 .banner.idle { padding: 2px 4px 8px; color: var(--sobre-dim); font-weight: 400; }
@@ -331,17 +329,13 @@ input { font: inherit; color: var(--ink); background: #fff; border: 1px solid va
 .chip { border: 0; border-radius: 8px; padding: 10px 14px; background: #fff; color: var(--ink); font-weight: 700; }
 .nota { color: var(--sobre-dim); font-size: 15px; margin: 0 0 12px 4px; }
 
-.premio { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; padding: 10px 0; border-top: 1px solid var(--line); }
-.premio:first-of-type { border-top: 0; }
-.premio > span:first-child { color: var(--dim); }
-.premio .tag, .premio .chip-r { grid-area: 2 / 2; justify-self: start; }
-.premio em { color: var(--dim); font-style: normal; font-size: 15px; }
-.premio.ok b { font-size: 18px; font-weight: 800; }
-.premio small { grid-area: 2 / 1; color: var(--dim); font-size: 14px; white-space: nowrap; }
-.premio .x { grid-area: 1 / 3; border: 0; background: none; color: var(--dim); padding: 8px; }
-.tag { white-space: nowrap; flex: none; background: var(--dorado); color: var(--ink); border-radius: 6px; padding: 3px 8px; font-weight: 700; font-size: 15px; }
-.chip-r { white-space: nowrap; flex: none; border: 0; border-radius: 8px; padding: 8px 12px; background: var(--coral); color: var(--ink); font-weight: 700; font-size: 15px; }
-.libres { color: var(--dim); font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
+.ganador { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.ganador:first-of-type { border-top: 0; }
+.ganador > span:first-child { color: var(--dim); }
+.ganador em { color: var(--dim); font-style: normal; font-size: 15px; }
+.ganador.ok b { font-size: 18px; font-weight: 800; }
+.ganador small { grid-area: 2 / 2; color: var(--dim); font-size: 14px; white-space: nowrap; }
+.ganador .x { grid-area: 1 / 3; border: 0; background: none; color: var(--dim); padding: 8px; }
 
 .rapido { display: flex; gap: 8px; }
 .rapido input { flex: 1; min-width: 0; padding: 12px; font-size: 20px; }
@@ -398,27 +392,6 @@ code { background: #fff; padding: 2px 6px; border-radius: 4px; word-break: break
 details ol { columns: 2 260px; font-size: 15px; }
 details ol li { break-inside: avoid; }
 
-/* ---------- ruleta de premios ---------- */
-#modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; overflow: hidden; background: rgba(8, 38, 31, .88);
-  touch-action: none; overscroll-behavior: contain; -webkit-user-select: none; user-select: none; }
-.r-wheel { cursor: grab; }
-#modal[hidden] { display: none; }
-.r-box { position: relative; z-index: 1; background: var(--espuma); color: var(--ink); border-radius: 16px; padding: 22px; width: min(560px, 100%); text-align: center; }
-.r-tit { font-weight: 800; font-size: 26px; margin-bottom: 18px; }
-.r-unico { color: var(--dim); font-size: 18px; margin: 20px 0 8px; }
-.r-arte { width: 200px; display: block; margin: 0 auto; border-radius: 12px; }
-.r-wheel { position: relative; width: min(440px, 78vw, 56vh); aspect-ratio: 1; margin: 0 auto 14px; }
-.r-wheel svg { width: 100%; height: 100%; display: block; }
-.r-ptr { position: absolute; top: -10px; left: 50%; z-index: 2; width: 0; height: 0; transform: translateX(-50%); transform-origin: 50% 0;
-  border-left: 18px solid transparent; border-right: 18px solid transparent; border-top: 38px solid var(--bad); }
-.r-num { font: 800 32px var(--f); text-anchor: middle; dominant-baseline: central; }
-.r-wheel path.win { stroke-width: 6; }
-.r-res { font-size: 18px; color: var(--dim); min-height: 30px; margin-bottom: 14px; }
-.r-res.show { font-weight: 800; font-size: 44px; line-height: 1.1; color: var(--ink); }
-.r-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-.conf { position: fixed; top: -16px; width: 10px; height: 16px; pointer-events: none; z-index: 2; animation: caer linear forwards; }
-@keyframes caer { to { transform: translate(var(--x), 108vh) rotate(var(--r)); } }
-
 /* ---------- cartones (impresión) ---------- */
 .controles .fila-ctrl { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
 .controles .btn.ghost.on { background: var(--dorado); }
@@ -462,7 +435,6 @@ details ol li { break-inside: avoid; }
 </head>
 <body>
 <div id="app"></div>
-<div id="modal" hidden></div>
 <script>
 'use strict';
 
@@ -893,7 +865,7 @@ function spotifyPanelHTML() {
       <details><summary>Ver todas</summary><ol class="sp-lista">${filas.map(fila).join('')}</ol></details>` : ''}`;
 }
 
-// Dos copas que brindan bajo los fuegos artificiales. vb recorta la misma escena para la pantalla, el cartón y la ruleta.
+// Dos copas que brindan bajo los fuegos artificiales. vb recorta la misma escena para la pantalla y el cartón.
 const fuego = (x, y, r, color, n = 12) => `<g transform="translate(${x} ${y})" stroke="${color}" fill="${color}" stroke-width="${r / 13}" stroke-linecap="round">${
   Array.from({ length: n }, (_, i) => { const l = i % 2 ? r * 0.72 : r;
     return `<g transform="rotate(${i * 360 / n})"><path d="M0 ${-r * 0.3}V${-l * 0.8}"/><circle cy="${-l}" r="${r / 18}" stroke="none"/></g>`; }).join('')}</g>`;
@@ -907,7 +879,7 @@ const copa = giro => `<g transform="translate(${giro > 0 ? -13 : 13} 0) rotate($
 const arte = (vb, cls = 'arte') => `<svg class="${cls}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" y="-200" width="400" height="400" fill="#08261F"/>${
   fuego(-66, -8, 34, '#FF7A59')}${fuego(64, -20, 40, '#F4CE5E')}${fuego(4, -62, 36, '#FFF8E3')}${fuego(82, 52, 22, '#FF7A59', 10)}${fuego(-80, 58, 20, '#F4CE5E', 10)}${
   copa(14)}${copa(-14)}</svg>`;
-const ARTE_CARTON = arte('-95 -10 190 110'), ARTE_JUEGO = arte('-108 -104 216 216'), ARTE_PREMIO = arte('-90 -60 180 165', 'r-arte');
+const ARTE_CARTON = arte('-95 -10 190 110'), ARTE_JUEGO = arte('-108 -104 216 216');
 
 /* ---------- vistas ---------- */
 function render() {
@@ -958,7 +930,7 @@ function vJuego() {
       </div>
     </div>
     <aside>
-      ${premiosHTML(p)}
+      ${ganadoresHTML(p)}
       <div class="panel"><h3>Validar cartón</h3>
         <form class="rapido" data-form="rapido"><input name="n" type="number" inputmode="numeric" min="1" max="${total()}" placeholder="Nº" aria-label="Número de cartón"><button class="btn okb">Validar</button></form>
       </div>
@@ -987,19 +959,15 @@ function bannerHTML(r, p) {
   return h;
 }
 
-function premiosHTML(p) {
+function ganadoresHTML(p) {
   const g = estado.partidas[p];
-  const libres = { lineas: premiosLibres('lineas'), bingos: premiosLibres('bingos') };
-  const premio = (w, tipo, i) => w.premio ? `<span class="tag">Premio ${w.premio}</span>`
-    : libres[tipo].length ? `<button class="chip-r" data-act="ruleta" data-tipo="${tipo}" data-i="${i}">Ruleta</button>` : '';
-  const row = (label, w, tipo, i) => `<div class="premio ${w ? 'ok' : ''}"><span>${label}</span>${w
-    ? `<b>Cartón ${pad(w.carton)}</b>${premio(w, tipo, i)}<small>canción ${w.turno}</small><button class="x" data-act="quitar" data-tipo="${tipo}" data-i="${i}" aria-label="Quitar ganador">${ICO.cerrar}</button>`
+  const fila = (label, w, tipo, i) => `<div class="ganador ${w ? 'ok' : ''}"><span>${label}</span>${w
+    ? `<b>Cartón ${pad(w.carton)}</b><button class="x" data-act="quitar" data-tipo="${tipo}" data-i="${i}" aria-label="Quitar ganador">${ICO.cerrar}</button><small>en la canción ${w.turno}</small>`
     : '<em>sin ganador</em>'}</div>`;
   let h = '';
-  for (let i = 0; i < Math.max(CONFIG.ganadoresLinea, g.lineas.length); i++) h += row(`Línea ${i + 1}`, g.lineas[i], 'lineas', i);
-  for (let i = 0; i < Math.max(CONFIG.ganadoresBingo, g.bingos.length); i++) h += row(CONFIG.ganadoresBingo > 1 ? `Bingo ${i + 1}` : 'Bingo', g.bingos[i], 'bingos', i);
-  return `<div class="panel"><h3>Ganadores de la partida ${p + 1}</h3>${h}
-    <div class="libres">Premios de línea por entregar: ${libres.lineas.join(', ') || 'ninguno'}<br>Premios de bingo por entregar: ${libres.bingos.join(', ') || 'ninguno'}</div></div>`;
+  for (let i = 0; i < Math.max(CONFIG.ganadoresLinea, g.lineas.length); i++) h += fila(`Línea ${i + 1}`, g.lineas[i], 'lineas', i);
+  for (let i = 0; i < Math.max(CONFIG.ganadoresBingo, g.bingos.length); i++) h += fila(CONFIG.ganadoresBingo > 1 ? `Bingo ${i + 1}` : 'Bingo', g.bingos[i], 'bingos', i);
+  return `<div class="panel"><h3>Ganadores de la partida ${p + 1}</h3>${h}</div>`;
 }
 
 function vValidar() {
@@ -1144,218 +1112,6 @@ function vAjustes() {
     <p class="pie">Versión ${VERSION}, código ${codigo()}</p>`;
 }
 
-/* ---------- sonido (Web Audio, sin archivos) ---------- */
-let actx = null;
-function audio() {
-  try {
-    if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; actx = new AC(); }
-    if (actx.state !== 'running') {
-      actx.resume();
-      const mudo = actx.createBufferSource();
-      mudo.buffer = actx.createBuffer(1, 1, 22050);
-      mudo.connect(actx.destination);
-      mudo.start(0);
-    }
-  } catch {}
-  return actx;
-}
-// touchend y click son los gestos que el iPad acepta para habilitar sonido.
-document.addEventListener('touchend', () => { if (ruleta) audio(); }, { passive: true });
-function tono(freq, t0, dur, { tipo = 'square', vol = 0.2, hasta = null } = {}) {
-  if (!actx) return;
-  const o = actx.createOscillator(), g = actx.createGain();
-  o.type = tipo;
-  o.frequency.setValueAtTime(freq, t0);
-  if (hasta) o.frequency.exponentialRampToValueAtTime(hasta, t0 + dur);
-  g.gain.setValueAtTime(vol, t0);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  o.connect(g); g.connect(actx.destination);
-  o.start(t0); o.stop(t0 + dur + 0.02);
-}
-const sTick = () => actx && tono(1500, actx.currentTime, 0.035, { vol: 0.12 });
-const sTroll = () => actx && tono(160, actx.currentTime, 0.4, { tipo: 'sawtooth', vol: 0.2, hasta: 950 });
-function sFanfarria() {
-  if (!actx) return;
-  const t = actx.currentTime;
-  [523, 659, 784].forEach((f, i) => tono(f, t + i * 0.11, 0.16, { tipo: 'triangle', vol: 0.28 }));
-  [523, 659, 784, 1047].forEach(f => tono(f, t + 0.36, 1.1, { tipo: 'triangle', vol: 0.15 }));
-}
-
-/* ---------- ruleta de premios ---------- */
-const NOMBRE_TIPO = { lineas: 'línea', bingos: 'bingo' };
-// [relleno, color del número] de cada premio en la ruleta
-const COLORES = [['#FF7A59', '#08261F'], ['#F4CE5E', '#08261F'], ['#1C6B5B', '#fff'], ['#FFF8E3', '#08261F'], ['#FFB59F', '#08261F'], ['#9BD3C0', '#08261F']];
-const mod360 = x => ((x % 360) + 360) % 360;
-const easeOutQuart = u => 1 - Math.pow(1 - u, 4);
-const easeOutCubic = u => 1 - Math.pow(1 - u, 3);
-const easeOutBack = u => 1 + 2.70158 * Math.pow(u - 1, 3) + 1.70158 * Math.pow(u - 1, 2);
-const lineal = u => u;
-
-function premiosLibres(tipo) {
-  const usados = new Set(estado.partidas.flatMap(g => g[tipo].map(w => w.premio).filter(Boolean)));
-  return Array.from({ length: CONFIG.premios[tipo] }, (_, i) => i + 1).filter(n => !usados.has(n));
-}
-
-// La rueda gira en sentido horario (R crece). El puntero está arriba y apunta al ángulo mod360(-R) de la rueda;
-// el segmento i ocupa [i*seg, (i+1)*seg). Devuelve las fases de la animación para terminar en el segmento k.
-// modo 'normal': frena y listo. 'adelante': casi se frena antes de k, se arrastra y salta a k.
-// 'atras': se pasa de k, parece que frenó en el vecino y vuelve de golpe a k.
-function planGiro(R, N, k, modo, vueltas) {
-  const seg = 360 / N;
-  const hacia = (p, extra) => { const r = R + extra * 360; return r + mod360(-p - r); };
-  if (modo === 'normal') return [{ to: hacia(k * seg + seg * (0.2 + azar() * 0.6), vueltas), dur: 5500, ease: easeOutQuart }];
-  if (modo === 'adelante') {
-    const fake = hacia(((k + 1) % N) * seg + seg * 0.16, vueltas), creep = fake + seg * 0.11;
-    return [{ to: fake, dur: 4800, ease: easeOutCubic }, { to: creep, dur: 1100, ease: lineal },
-      { to: creep + seg * 0.55, dur: 380, ease: easeOutBack, sonido: sTroll }];
-  }
-  const fake = hacia(((k - 1 + N) % N) * seg + seg * 0.85, vueltas), creep = fake + seg * 0.03;
-  return [{ to: fake, dur: 4800, ease: easeOutCubic }, { to: creep, dur: 900, ease: lineal },
-    { to: creep - seg * 0.58, dur: 420, ease: easeOutBack, sonido: sTroll }];
-}
-
-let ruleta = null;
-
-function segmentosSVG(libres) {
-  const N = libres.length, seg = 360 / N, r = 100;
-  const pt = a => { const t = a * Math.PI / 180; return `${(r * Math.sin(t)).toFixed(2)} ${(-r * Math.cos(t)).toFixed(2)}`; };
-  return libres.map((n, i) => {
-    const a0 = i * seg, a1 = (i + 1) * seg, mid = a0 + seg / 2;
-    const [fondo, tinta] = COLORES[(n - 1) % COLORES.length];
-    return `<path data-seg="${i}" d="M0 0 L${pt(a0)} A${r} ${r} 0 ${seg > 180 ? 1 : 0} 1 ${pt(a1)} Z" fill="${fondo}" stroke="#08261F" stroke-width="2"/>
-      <text class="r-num" fill="${tinta}" transform="rotate(${mid}) translate(0 -66)">${n}</text>`;
-  }).join('');
-}
-
-function abrirRuleta(p, tipo, i) {
-  const w = estado.partidas[p][tipo][i];
-  if (!w || w.premio) return;
-  const libres = premiosLibres(tipo);
-  if (!libres.length) return;
-  audio();
-  ruleta = { p, tipo, i, libres, R: 0, seg: 360 / libres.length, ultimo: 0, girando: false };
-  const m = $('#modal');
-  const cab = `<div class="r-tit">Cartón ${pad(w.carton)} ganó ${tipo === 'lineas' ? 'una LÍNEA' : 'el BINGO'}</div>`;
-  m.hidden = false;
-  if (libres.length === 1) {
-    asignarPremio(libres[0]);
-    m.innerHTML = `<div class="r-box">${cab}${ARTE_PREMIO}<div class="r-unico">Queda un solo premio de ${NOMBRE_TIPO[tipo]}</div>
-      <div class="r-res show">Premio Nº ${libres[0]}</div><div class="r-btns"><button class="btn big" data-r="cerrar">¡Listo!</button></div></div>`;
-    sFanfarria(); confeti();
-    return;
-  }
-  m.innerHTML = `<div class="r-box">${cab}
-    <div class="r-wheel"><div class="r-ptr"></div>
-      <svg viewBox="-106 -106 212 212"><circle r="103" fill="#08261F"/><g id="r-g">${segmentosSVG(libres)}</g>
-        <circle r="27" fill="#08261F"/>${fuego(0, 0, 20, '#F4CE5E')}
-        <circle r="27" fill="none" stroke="#08261F" stroke-width="3"/></svg>
-    </div>
-    <div class="r-res">Premios de ${NOMBRE_TIPO[tipo]} que quedan: ${libres.join(', ')}</div>
-    <div class="r-btns"><button class="btn big" data-r="girar">¡Girar!</button><button class="btn ghost" data-r="cerrar">Más tarde</button></div>
-  </div>`;
-}
-
-function asignarPremio(n) {
-  estado.partidas[ruleta.p][ruleta.tipo][ruleta.i].premio = n;
-  guardar();
-  render();
-}
-
-function moverRueda(R) {
-  ruleta.R = R;
-  $('#r-g').setAttribute('transform', `rotate(${R})`);
-  const idx = Math.floor(mod360(-R) / ruleta.seg);
-  if (idx !== ruleta.ultimo) {
-    ruleta.ultimo = idx;
-    sTick();
-    const ptr = $('.r-ptr');
-    if (ptr && ptr.animate) ptr.animate([{ transform: 'translateX(-50%) rotate(-22deg)' }, { transform: 'translateX(-50%) rotate(0)' }], { duration: 140 });
-  }
-}
-
-// vueltas: un deslizamiento rápido sobre la rueda la hace girar más (el premio sigue siendo al azar).
-function girar(vueltas = 5 + Math.floor(azar() * 3)) {
-  const r = ruleta;
-  if (!r || r.girando || r.terminada || !$('#r-g')) return;
-  r.girando = true;
-  audio();
-  $('#modal .r-btns').innerHTML = '';
-  $('#modal .r-res').textContent = '¡Girando!';
-  const N = r.libres.length, k = Math.floor(azar() * N);
-  const x = azar(), modo = x < 0.5 ? 'normal' : x < 0.75 ? 'adelante' : 'atras';
-  const fases = planGiro(r.R, N, k, modo, vueltas);
-  let i = 0, t0 = null, desde = r.R;
-  const frame = ts => {
-    const f = fases[i];
-    if (t0 === null) { t0 = ts; desde = r.R; if (f.sonido) f.sonido(); }
-    const u = Math.min(1, (ts - t0) / f.dur);
-    moverRueda(desde + (f.to - desde) * f.ease(u));
-    if (u >= 1) { i++; t0 = null; if (i >= fases.length) return terminarGiro(); }
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-}
-
-function terminarGiro() {
-  const r = ruleta, idx = Math.floor(mod360(-r.R) / r.seg), n = r.libres[idx];
-  const seg = $(`#r-g path[data-seg="${idx}"]`);
-  if (seg) seg.classList.add('win');
-  asignarPremio(n);
-  const res = $('#modal .r-res');
-  res.textContent = `¡Premio Nº ${n}!`;
-  res.classList.add('show');
-  $('#modal .r-btns').innerHTML = '<button class="btn big" data-r="cerrar">¡Listo!</button>';
-  r.girando = false;
-  r.terminada = true;
-  sFanfarria(); confeti();
-}
-
-function cerrarRuleta() {
-  if (ruleta && ruleta.girando) return;
-  ruleta = null;
-  const m = $('#modal');
-  m.hidden = true; m.innerHTML = '';
-}
-
-function confeti() {
-  const m = $('#modal');
-  for (let i = 0; i < 80; i++) {
-    const c = document.createElement('i');
-    c.className = 'conf';
-    c.style.left = Math.random() * 100 + '%';
-    c.style.background = COLORES[i % COLORES.length][0];
-    c.style.animationDelay = Math.random() * 0.5 + 's';
-    c.style.animationDuration = 1.8 + Math.random() * 1.6 + 's';
-    c.style.setProperty('--x', (Math.random() * 240 - 120) + 'px');
-    c.style.setProperty('--r', (Math.random() * 1080 - 540) + 'deg');
-    m.appendChild(c);
-    setTimeout(() => c.remove(), 4200);
-  }
-}
-
-document.addEventListener('click', e => {
-  if (ruleta) audio();
-  const b = e.target.closest('[data-r]');
-  if (!b) return;
-  if (b.dataset.r === 'girar') girar();
-  else if (b.dataset.r === 'cerrar') cerrarRuleta();
-});
-
-// En el iPad un toque que se mueve un poco deja de contar como "click". Por eso el botón ¡Girar!
-// también responde al levantar el dedo, y la rueda gira con un toque o deslizándola.
-let gesto = null;
-document.addEventListener('pointerdown', e => {
-  if (ruleta && e.target.closest('.r-wheel, [data-r="girar"]')) gesto = { x: e.clientX, y: e.clientY, t: performance.now() };
-});
-document.addEventListener('pointerup', e => {
-  if (!gesto) return;
-  const dist = Math.hypot(e.clientX - gesto.x, e.clientY - gesto.y), ms = Math.max(1, performance.now() - gesto.t);
-  gesto = null;
-  if (!e.target.closest('#modal')) return;
-  girar(clamp(5 + Math.round(dist / ms * 2), 5, 9));
-});
-document.addEventListener('pointercancel', () => { gesto = null; });
-
 /* ---------- acciones ---------- */
 function abrirValidacion(n) {
   ui.vista = 'validar'; ui.valCarton = n; ui.valTexto = String(n);
@@ -1399,16 +1155,14 @@ const acciones = {
     else if (ui.valTexto.length < 4) { ui.valTexto = (ui.valTexto + k).replace(/^0+/, ''); ui.valCarton = null; }
   },
   registrar: el => {
-    const p = estado.actual, g = estado.partidas[p], tipo = el.dataset.tipo;
+    const g = estado.partidas[estado.actual], tipo = el.dataset.tipo;
     g[tipo].push({ carton: ui.valCarton, turno: g.sorteadas.length });
     guardar();
     ui.vista = 'juego'; ui.valCarton = null; ui.valTexto = '';
-    abrirRuleta(p, tipo, g[tipo].length - 1);
   },
-  ruleta: el => { abrirRuleta(estado.actual, el.dataset.tipo, +el.dataset.i); return false; },
   quitar: el => {
     const g = estado.partidas[estado.actual], tipo = el.dataset.tipo, i = +el.dataset.i, w = g[tipo][i];
-    if (!confirm(`¿Quitar el cartón ${w.carton} de los ganadores?${w.premio ? ` El premio Nº ${w.premio} vuelve a la ruleta.` : ''}`)) return false;
+    if (!confirm(`¿Quitar el cartón ${w.carton} de los ganadores?`)) return false;
     g[tipo].splice(i, 1);
     guardar();
   },
